@@ -20,8 +20,8 @@ import { BreakdownDonutChart, TimelineGrowthChart } from "@/components/calculato
 const SCENARIOS: RiskScenario[] = ["conservative", "base", "aggressive"];
 
 /**
- * Mutual fund return calculator: lumpsum plus monthly top-up, with expense
- * ratio, exit load, LTCG and an optional withdrawal phase.
+ * Mutual fund return calculator: lumpsum plus monthly top-up, with optional
+ * annual step-up and expected inflation.
  */
 export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
   const { symbol: activeSym } = useCurrency();
@@ -31,22 +31,20 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
 
   const isRu = seo.locale === "ru";
   const isEs = seo.locale === "es";
-  const [s, setS] = useState({
-    initial: isEs ? 15_000 : 500_000,
-    topup: isEs ? 300 : 10_000,
-    rate: isEs ? 8 : 12,
-    years: 15,
-    stepUp: isEs ? 3 : 5,
-    expense: isEs ? 0.3 : 1,
-    inflation: isRu ? 7 : isEs ? 3 : 6,
-    exitLoad: isRu || isEs ? 0 : 1,
-    ltcg: isRu ? 13 : isEs ? 19 : 12.5,
-    exemption: isRu ? 3_000_000 : isEs ? 0 : 125_000,
-    swpYear: 0,
-    swp: 0,
-    target: isEs ? 250_000 : 20_000_000,
-    scenario: 1,
-  });
+  const defaults = useMemo(
+    () => ({
+      initial: isEs ? 15_000 : 500_000,
+      topup: isEs ? 300 : 10_000,
+      rate: isEs ? 8 : 12,
+      years: 15,
+      stepUp: 0,
+      inflation: 0,
+      scenario: 1,
+    }),
+    [isEs],
+  );
+  const [s, setS] = useState(defaults);
+  const [advanced, setAdvanced] = useState(false);
 
   const result = useMemo(
     () =>
@@ -55,18 +53,18 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
         monthlyTopup: s.topup,
         returnRate: s.rate,
         years: s.years,
-        stepUp: s.stepUp,
-        expenseRatio: s.expense,
-        inflation: s.inflation,
-        exitLoad: s.exitLoad,
-        ltcgRate: s.ltcg,
-        ltcgExemption: s.exemption,
-        swpStartYear: s.swpYear,
-        swpMonthly: s.swp,
-        targetCorpus: s.target,
+        stepUp: advanced ? s.stepUp : 0,
+        expenseRatio: 0,
+        inflation: advanced ? s.inflation : 0,
+        exitLoad: 0,
+        ltcgRate: 0,
+        ltcgExemption: 0,
+        swpStartYear: 0,
+        swpMonthly: 0,
+        targetCorpus: 0,
         riskScenario: SCENARIOS[s.scenario] ?? "base",
       }),
-    [s],
+    [s, advanced],
   );
 
   const set = (k: keyof typeof s) => (v: number) => setS((x) => ({ ...x, [k]: v }));
@@ -137,34 +135,23 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
   const advancedFields: FieldSpec[] = [
     { key: "stepUp", label: c.stepUp, value: s.stepUp, min: 0, max: 25, step: 1, suffix: "%",
       chips: [0, 3, 5, 10, 15].map((v) => ({ label: `${v}%`, value: v })) },
-    { key: "expense", label: c.expenseRatio, value: s.expense, min: 0, max: 5, step: 0.05, suffix: "%",
-      chips: [0.2, 0.5, 1, 1.5, 2].map((v) => ({ label: `${v}%`, value: v })) },
     { key: "inflation", label: c.inflation, value: s.inflation, min: 0, max: 15, step: 0.5, suffix: "%",
-      chips: [2, 3, 4, 6, 8].map((v) => ({ label: `${v}%`, value: v })) },
-    { key: "exitLoad", label: c.exitLoad, value: s.exitLoad, min: 0, max: 10, step: 0.25, suffix: "%",
-      chips: [0, 0.5, 1, 2].map((v) => ({ label: `${v}%`, value: v })) },
-    { key: "ltcg", label: c.ltcgRate, value: s.ltcg, min: 0, max: 40, step: 0.5, suffix: "%",
-      chips: (isEs ? [0, 19, 21, 23] : [10, 12.5, 20]).map((v) => ({ label: `${v}%`, value: v })) },
-    { key: "exemption", label: c.ltcgExemption, value: s.exemption, min: 0, max: 2_000_000, step: isEs ? 1_000 : 25_000, prefix: p },
-    { key: "swpYear", label: c.swpStartYear, value: s.swpYear, min: 0, max: 40, step: 1,
-      chips: [0, 5, 10, 15, 20].map((v) => ({ label: `${v}`, value: v })) },
-    { key: "swp", label: c.swpMonthly, value: s.swp, min: 0, max: 1_000_000, step: isEs ? 100 : 5000, prefix: p },
+      chips: [0, 2, 4, 6, 8].map((v) => ({ label: `${v}%`, value: v })) },
   ];
 
   const scenarioLabels = [c.conservative, c.base, c.aggressive];
 
   const rows: Array<{ k: string; v: string }> = [
     { k: c.totalInvested, v: money(result.invested) },
-    { k: c.grossCorpus, v: money(result.grossCorpus) },
     { k: c.estimatedReturns, v: money(result.grossCorpus - result.invested) },
-    { k: c.exitLoadAmount, v: `- ${money(result.finalRedemption.exitLoadAmount)}` },
-    { k: c.taxAmount, v: `- ${money(result.finalRedemption.taxAmount)}` },
-    { k: c.realTerms, v: money(result.netRealTerms) },
+    ...(advanced && s.inflation > 0 ? [{ k: c.realTerms, v: money(result.netRealTerms) }] : []),
     { k: c.effectiveCagr, v: `${result.effectiveCagr.toFixed(2)}%` },
-    { k: c.expenseDrag, v: money(result.expenseDrag) },
-    ...(result.cumulativeSwp > 0 ? [{ k: c.cumulativeSwp, v: money(result.cumulativeSwp) }] : []),
-    ...(result.requiredInitial !== null ? [{ k: c.requiredInitial, v: money(result.requiredInitial) }] : []),
   ];
+
+  const summaryText = [
+    `${c.grossCorpus}: ${money(result.grossCorpus)}`,
+    ...rows.map((r) => `${r.k}: ${r.v}`),
+  ].join("\n");
 
   return (
     <>
@@ -173,14 +160,22 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
         <CalculatorHero
           seo={seo}
           eyebrow={c.eyebrow}
-          points={[c.netRedemption, c.effectiveCagr, c.expenseDrag, c.totalInvested]}
+          points={[c.grossCorpus, c.estimatedReturns, c.effectiveCagr, c.totalInvested]}
         />
 
         <CalculatorShell
           locale={seo.locale}
           id="mutual-fund-calculator"
-          title={c.netRedemption}
-          summary={{ label: c.netRedemption, value: money(result.finalRedemption.net) }}
+          path={seo.path}
+          title={c.grossCorpus}
+          advanced={advanced}
+          onToggleAdvanced={() => setAdvanced((v) => !v)}
+          summary={{ label: c.grossCorpus, value: money(result.grossCorpus) }}
+          summaryText={summaryText}
+          onReset={() => {
+            setS(defaults);
+            setAdvanced(false);
+          }}
           inputs={
             <>
               <div className="field-card">
@@ -203,15 +198,9 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
               </div>
 
               {fields.map((f) => <Field key={f.key} spec={f} onChange={set(f.key as keyof typeof s)} />)}
-              {advancedFields.map((f) => <Field key={f.key} spec={f} onChange={set(f.key as keyof typeof s)} />)}
-              <Field
-                spec={{
-                  key: "target", label: c.targetCorpus, value: s.target,
-                  min: 0, max: 500_000_000, step: isEs ? 10_000 : 500_000,
-                  prefix: p,
-                }}
-                onChange={set("target")}
-              />
+              {advanced
+                ? advancedFields.map((f) => <Field key={f.key} spec={f} onChange={set(f.key as keyof typeof s)} />)
+                : null}
             </>
           }
           results={
@@ -272,12 +261,12 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
           />
           <ProjectionTable
             caption={c.yearsTable}
-            head={[c.year, c.totalInvested, c.grossCorpus, c.netRedemption]}
+            head={[c.year, c.totalInvested, c.grossCorpus, c.estimatedReturns]}
             rows={result.rows.map((r) => [
               String(r.year),
               formatCurrency(seo.locale, r.invested),
               formatCurrency(seo.locale, r.grossCorpus),
-              formatCurrency(seo.locale, r.netIfRedeemed),
+              formatCurrency(seo.locale, r.grossCorpus - r.invested),
             ])}
           />
         </CalculatorShell>
