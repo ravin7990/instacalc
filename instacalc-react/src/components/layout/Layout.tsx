@@ -94,7 +94,7 @@ export function localeHome(locale: Locale): string {
 }
 
 import { CookieBanner } from "@/components/layout/CookieBanner";
-import { AdBanner, GlobalAdScripts } from "@/components/ads/AdUnits";
+import { AdBanner } from "@/components/ads/AdUnits";
 import { usePageContext } from "@/app/PageContext";
 import { isAdAllowedPath } from "@/config/ads";
 
@@ -135,7 +135,7 @@ export function Layout({
       <SiteFooter locale={locale} nav={links} />
       <BackToTop label={t.backToTop} />
       <CookieBanner locale={locale} />
-      <GlobalAdScripts />
+
     </>
   );
 }

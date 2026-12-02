@@ -39,13 +39,4 @@ export const AD_UNITS = {
     height: 600,
     scriptSrc: "https://bauval.org/22/f1cd467e947ef32f1b6a0efecc31c592",
   } satisfies BannerAdUnit,
-  socialBar: {
-    scriptSrc: "https://bauval.org/14/b63dddd0927dbbc3eecc8d79899c70ad",
-  },
-  smartLink: {
-    href: "https://araplhn.org/4/f8d87187a4892d4fe6b0857ba622d65d",
-  },
-  popunder: {
-    scriptSrc: "https://abscloud.org/1/2c1f9a0866eff0d222818339edf69fe0",
-  },
 } as const;
