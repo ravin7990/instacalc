@@ -57,10 +57,11 @@ export function SeoHead({
   }, []);
 
   const entries: JsonLdType[] = [];
+  const shortTitle = seo.title.split(/\s+[|\-–—｜]\s+|\s*[｜]\s*/)[0].trim();
   if (appCategory) {
     entries.push({
       "@type": "WebPage",
-      name: seo.title.split(/\s+[|\-–—]\s+/)[0].trim(),
+      name: shortTitle,
       url: absoluteUrl(seo.path),
       description: seo.description,
       isPartOf: {
@@ -77,7 +78,7 @@ export function SeoHead({
 
     entries.push({
       "@type": "WebApplication",
-      name: seo.title.split(/\s+[|\-–—]\s+/)[0].trim(),
+      name: shortTitle,
       url: absoluteUrl(seo.path),
       description: seo.description,
       applicationCategory: appCategory,
@@ -86,7 +87,7 @@ export function SeoHead({
       offers: {
         "@type": "Offer",
         price: "0",
-        priceCurrency: seo.locale === "ko" ? "KRW" : seo.locale === "ja" ? "JPY" : seo.locale === "us" ? "USD" : seo.locale === "ru" ? "RUB" : seo.locale === "es" ? "EUR" : "INR",
+        priceCurrency: seo.locale === "ko" ? "KRW" : seo.locale === "ja" ? "JPY" : seo.locale === "us" ? "USD" : seo.locale === "ru" ? "RUB" : seo.locale === "es" ? "EUR" : seo.locale === "ar" ? "SAR" : "INR",
       },
     });
   }
@@ -98,13 +99,13 @@ export function SeoHead({
         {
           "@type": "ListItem",
           position: 1,
-          name: seo.locale === "ko" ? "홈" : seo.locale === "ja" ? "ホーム" : seo.locale === "ru" ? "Главная" : seo.locale === "es" ? "Inicio" : "Home",
+          name: seo.locale === "ko" ? "홈" : seo.locale === "ja" ? "ホーム" : seo.locale === "ru" ? "Главная" : seo.locale === "es" ? "Inicio" : seo.locale === "ar" ? "الرئيسية" : "Home",
           item: absoluteUrl(seo.locale === "en" ? "/" : `/${seo.locale}/`),
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: seo.title.split(/\s+[|\-–—]\s+/)[0].trim(),
+          name: shortTitle,
           item: absoluteUrl(seo.path),
         },
       ],

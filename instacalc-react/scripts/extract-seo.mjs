@@ -7,17 +7,18 @@
  *
  * Run:  node scripts/extract-seo.mjs
  */
-import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyRuSeo } from "./update-ru-seo.mjs";
 import { applyEnglishFaqs } from "./fix-hindi-faqs.mjs";
+import { applyDigitalTools } from "./digital-tools-seo.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const LEGACY = join(ROOT, "..");
 
-const SKIP_DIRS = new Set(["node_modules", "scratch", "instacalc-react", ".git", ".github", "dist", ".freebuff", ".kilo"]);
+const SKIP_DIRS = new Set(["node_modules", "scratch", "instacalc-react", ".git", ".github", "dist", ".freebuff", ".kilo", "ar"]);
 const SITE_ORIGIN = "https://instacalc.in";
 
 function walk(dir, out = []) {
@@ -306,12 +307,25 @@ if (!pages["us/auto-loan-calculator.html"]) {
   };
 }
 
+const outDir = join(ROOT, "src", "data");
+const outPath = join(outDir, "seo.generated.json");
+if (existsSync(outPath)) {
+  const previous = JSON.parse(readFileSync(outPath, "utf8"));
+  for (const [k, v] of Object.entries(previous.pages ?? {})) {
+    if (!pages[k] && !k.startsWith("ar/") && !k.includes("digitaltools/")) {
+      pages[k] = v;
+    }
+  }
+}
+
 applyRuSeo(pages);
 applyEnglishFaqs(pages);
+// New tools have no legacy HTML source, so their records are authored in a
+// module rather than extracted. Runs last so it only ever adds pages.
+applyDigitalTools(pages);
 
-const outDir = join(ROOT, "src", "data");
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "seo.generated.json"), JSON.stringify({ origin: SITE_ORIGIN, pages }, null, 2));
+writeFileSync(outPath, JSON.stringify({ origin: SITE_ORIGIN, pages }, null, 2));
 
 const total = Object.keys(pages).length;
 console.log(`[extract-seo] ${total} pages -> src/data/seo.generated.json`);

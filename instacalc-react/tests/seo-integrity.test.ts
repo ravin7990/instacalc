@@ -61,7 +61,10 @@ describe("absoluteUrl", () => {
       } catch {
         continue; // not built; the build-time checks cover it
       }
-      const shipped = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      // Attribute order differs: the prerenderer writes rel first, the legacy
+      // Arabic edition writes href first, so pull the tag out before the href.
+      const canonicalTag = html.match(/<link[^>]*rel="canonical"[^>]*>/)?.[0];
+      const shipped = canonicalTag?.match(/href="([^"]+)"/)?.[1];
       expect(shipped, `${file} has no canonical`).toBeTruthy();
       const path = locale === "en" ? "/" : `/${(locale as Locale)}/`;
       expect(shipped, `client canonical for ${path}`).toBe(absoluteUrl(path));

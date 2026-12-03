@@ -14,6 +14,8 @@ const PAGES = [
   ["dist/ja/index.html", "/ja/"],
   ["dist/ru/index.html", "/ru/"],
   ["dist/es/index.html", "/es/"],
+  // Arabic is a React locale now; its homepage is still the legacy RTL edition.
+  ["dist/ar/digitaltools/sentencecounter.html", "/ar/digitaltools/"],
   // /ko/ ships only three tool pages and has no home page in the legacy source,
   // so check it via a real ko page instead of an index that does not exist.
   ["dist/ko/moretools/concretecalculator.html", "/ko/moretools/"],

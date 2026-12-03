@@ -73,6 +73,19 @@ const EN_GROUPS: ToolGroup[] = [
       { path: "gallontolitercalculator.html", label: "Gallon to Liter" },
     ],
   },
+  {
+    id: "digital",
+    name: "Digital Tools",
+    tools: [
+      { path: "digitaltools/wordcounter.html", label: "Word Counter" },
+      { path: "digitaltools/charactercounter.html", label: "Character Counter" },
+      { path: "digitaltools/caseconverter.html", label: "Case Converter" },
+      { path: "digitaltools/removeduplicatelines.html", label: "Remove Duplicate Lines" },
+      { path: "digitaltools/sentencecounter.html", label: "Sentence Counter" },
+      { path: "digitaltools/passwordgenerator.html", label: "Password Generator" },
+      { path: "digitaltools/loremipsumgenerator.html", label: "Lorem Ipsum Generator" },
+    ],
+  },
 ];
 
 const US_GROUPS: ToolGroup[] = [
@@ -186,6 +199,19 @@ const JA_GROUPS: ToolGroup[] = [
       { path: "gallontolitercalculator.html", label: "ガロンからリットル(L)単位換算" },
     ],
   },
+  {
+    id: "digital",
+    name: "テキスト・パスワードツール",
+    tools: [
+      { path: "digitaltools/wordcounter.html", label: "ワードカウンター（単語数・文字数カウント）" },
+      { path: "digitaltools/charactercounter.html", label: "文字数カウント（空白あり・空白なし）" },
+      { path: "digitaltools/caseconverter.html", label: "大文字・小文字変換ツール" },
+      { path: "digitaltools/removeduplicatelines.html", label: "重複行削除ツール（リスト整理）" },
+      { path: "digitaltools/sentencecounter.html", label: "文の数カウンター（文の長さチェック）" },
+      { path: "digitaltools/passwordgenerator.html", label: "パスワード生成ツール（ランダム作成）" },
+      { path: "digitaltools/loremipsumgenerator.html", label: "ダミーテキスト生成（Lorem ipsum）" },
+    ],
+  },
 ];
 
 const KO_GROUPS: ToolGroup[] = [
@@ -270,6 +296,19 @@ const KO_GROUPS: ToolGroup[] = [
       { path: "moretools/trianglecalculator.html", label: "삼각형 계산기 (직각·이등변·부등변·둔각·SSS/SAS/ASA)" },
     ],
   },
+  {
+    id: "digital",
+    name: "텍스트·비밀번호 도구",
+    tools: [
+      { path: "digitaltools/wordcounter.html", label: "단어수 세기 (영어·한글 단어 및 읽기 시간)" },
+      { path: "digitaltools/charactercounter.html", label: "글자수 세기 (공백 포함·제외 및 SNS 제한)" },
+      { path: "digitaltools/caseconverter.html", label: "영어 대소문자 변환기 (Title·camelCase)" },
+      { path: "digitaltools/removeduplicatelines.html", label: "중복 줄 제거 (텍스트 목록 정리)" },
+      { path: "digitaltools/sentencecounter.html", label: "문장 수 세기 (문장 길이 점검)" },
+      { path: "digitaltools/passwordgenerator.html", label: "비밀번호 생성기 (강력한 무작위 비밀번호)" },
+      { path: "digitaltools/loremipsumgenerator.html", label: "로렘 입숨 생성기 (더미 텍스트)" },
+    ],
+  },
 ];
 
 const RU_GROUPS: ToolGroup[] = [
@@ -320,6 +359,19 @@ const RU_GROUPS: ToolGroup[] = [
       { path: "ppfcalculator.html", label: "Калькулятор Программы долгосрочных сбережений (ПДС: софинансирование)" },
       { path: "npscalculator.html", label: "Калькулятор негосударственной пенсии (НПО: пенсионный план НПФ)" },
       { path: "gratuitycalculator.html", label: "Калькулятор выходного пособия (выплаты при увольнении по ТК РФ)" },
+    ],
+  },
+  {
+    id: "digital",
+    name: "Текст, пароли и заполнители",
+    tools: [
+      { path: "digitaltools/wordcounter.html", label: "Счётчик слов онлайн (слова, знаки и время чтения)" },
+      { path: "digitaltools/charactercounter.html", label: "Счётчик символов онлайн (с пробелами и без)" },
+      { path: "digitaltools/caseconverter.html", label: "Конвертер регистра текста (ВЕРХНИЙ / нижний)" },
+      { path: "digitaltools/removeduplicatelines.html", label: "Удалить дубликаты строк онлайн" },
+      { path: "digitaltools/sentencecounter.html", label: "Счётчик предложений и их длины" },
+      { path: "digitaltools/passwordgenerator.html", label: "Генератор надёжных паролей онлайн" },
+      { path: "digitaltools/loremipsumgenerator.html", label: "Генератор Lorem ipsum (рыбный текст)" },
     ],
   },
 ];
@@ -378,6 +430,35 @@ const ES_GROUPS: ToolGroup[] = [
       { path: "calculadora-galon-a-litro.html", label: "Conversor de galones a litros" },
     ],
   },
+  {
+    id: "es-digital",
+    name: "Herramientas de texto y contraseñas",
+    tools: [
+      { path: "digitaltools/contador-de-palabras.html", label: "Contador de palabras online gratis" },
+      { path: "digitaltools/contador-de-caracteres.html", label: "Contador de caracteres (con y sin espacios)" },
+      { path: "digitaltools/convertidor-mayusculas-minusculas.html", label: "Convertidor de mayúsculas y minúsculas" },
+      { path: "digitaltools/eliminar-lineas-duplicadas.html", label: "Eliminar líneas duplicadas online" },
+      { path: "digitaltools/contador-de-oraciones.html", label: "Contador de oraciones y longitud" },
+      { path: "digitaltools/generador-de-contrasenas.html", label: "Generador de contraseñas seguras" },
+      { path: "digitaltools/generador-lorem-ipsum.html", label: "Generador de Lorem ipsum" },
+    ],
+  },
+];
+
+const AR_GROUPS: ToolGroup[] = [
+  {
+    id: "ar-digital",
+    name: "أدوات النصوص وكلمات المرور",
+    tools: [
+      { path: "digitaltools/wordcounter.html", label: "عداد الكلمات أونلاين (عربي وإنجليزي)" },
+      { path: "digitaltools/charactercounter.html", label: "عداد الحروف (مع المسافات وبدونها)" },
+      { path: "digitaltools/caseconverter.html", label: "تحويل حالة الأحرف الإنجليزية" },
+      { path: "digitaltools/removeduplicatelines.html", label: "حذف الأسطر المكررة أونلاين" },
+      { path: "digitaltools/sentencecounter.html", label: "عدّاد الجمل وطول كل جملة" },
+      { path: "digitaltools/passwordgenerator.html", label: "مولّد كلمات المرور القوية" },
+      { path: "digitaltools/loremipsumgenerator.html", label: "مولّد لوريم إيبسوم (نص بديل)" },
+    ],
+  },
 ];
 
 export function toolGroups(locale: Locale): ToolGroup[] {
@@ -392,6 +473,8 @@ export function toolGroups(locale: Locale): ToolGroup[] {
       ? RU_GROUPS
       : locale === "es"
       ? ES_GROUPS
+      : locale === "ar"
+      ? AR_GROUPS
       : EN_GROUPS;
 
   return base

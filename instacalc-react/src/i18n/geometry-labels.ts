@@ -323,7 +323,8 @@ const es: GeoCopy = {
   riser: "Contrahuella",
 };
 
-const ALL: Record<Locale, GeoCopy> = { en, us, ja, ru, ko, es };
+// No Arabic geometry page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, GeoCopy> = { en, us, ja, ru, ko, es, ar: en };
 
 export function geoCopy(locale: Locale): GeoCopy {
   return ALL[locale] ?? en;

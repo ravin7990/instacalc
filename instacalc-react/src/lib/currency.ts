@@ -49,6 +49,8 @@ const CONFIG: Record<Locale, { locale: string; currency: string; symbol: string 
   ru: { locale: "ru-RU", currency: "RUB", symbol: "₽" },
   ko: { locale: "ko-KR", currency: "KRW", symbol: "₩" },
   es: { locale: "es-ES", currency: "EUR", symbol: "€" },
+  // The Arabic edition targets the Gulf, so the riyal is the sensible default.
+  ar: { locale: "ar-SA", currency: "SAR", symbol: "ر.س" },
 };
 
 /**

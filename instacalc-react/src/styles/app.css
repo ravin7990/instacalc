@@ -1760,6 +1760,26 @@ img[width][height] {
   outline: none;
 }
 
+/* ---------------------------------------------------- digital text tools */
+/* The text tools paste paragraphs rather than numbers, so their primary input
+   is a textarea. It reuses the field-card chrome and input border colours. */
+.text-tool-area {
+  width: 100%;
+  min-height: 200px;
+  padding: 0.75rem;
+  border: 1px solid var(--ic-border);
+  border-radius: var(--ic-radius-sm);
+  background: var(--ic-card-bg);
+  font-family: var(--ic-font-sans);
+  font-size: var(--ic-fs-base);
+  line-height: 1.6;
+  resize: vertical;
+}
+.text-tool-area:focus {
+  border-color: var(--ic-border-focus);
+  outline: none;
+}
+
 /* Age Calculator balanced layout & Lifetime Units */
 .age-inputs-stack {
   display: flex;
@@ -3872,3 +3892,37 @@ img[width][height] {
 
 
 
+
+/* --- Right-to-left (Arabic edition) ---------------------------------------
+   Direction-aware flex/grid handles the layout itself; these rules cover the
+   places that were written with a physical side (margin-left, text-align).
+   Counts and passwords stay left-to-right inside the right-to-left page. */
+[dir="rtl"] .menu-toggle {
+  margin-left: 0;
+  margin-right: auto;
+}
+[dir="rtl"] .related-link:hover,
+[dir="rtl"] .related-link:focus-visible {
+  padding-left: 0;
+  padding-right: 0.85rem;
+}
+[dir="rtl"] .field-head,
+[dir="rtl"] .result-tile,
+[dir="rtl"] .kv-list li,
+[dir="rtl"] .calc-actions {
+  text-align: right;
+}
+[dir="rtl"] .brand-badge {
+  margin-left: 0;
+  margin-right: 0.35rem;
+}
+[dir="rtl"] .hero-points li {
+  text-align: right;
+}
+[dir="rtl"] .result-value,
+[dir="rtl"] .kv-value,
+[dir="rtl"] .field-preview-badge,
+[dir="rtl"] .result-hero-value,
+[dir="rtl"] .text-tool-area {
+  unicode-bidi: plaintext;
+}

@@ -276,7 +276,8 @@ const es: DateCopy = {
   nextBirthdayDate: "Fecha del próximo cumpleaños",
 };
 
-const ALL: Record<Locale, DateCopy> = { en, us, ja, ru, ko, es };
+// No Arabic date page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, DateCopy> = { en, us, ja, ru, ko, es, ar: en };
 
 export function ageCopy(locale: Locale): DateCopy {
   return ALL[locale] ?? en;

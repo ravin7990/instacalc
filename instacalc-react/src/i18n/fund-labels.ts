@@ -137,7 +137,8 @@ const es: FundCopy = {
   year: "Año",
 };
 
-const ALL: Record<Locale, FundCopy> = { en, us: en, ja: en, ru, ko: en, es };
+// No Arabic fund page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, FundCopy> = { en, us: en, ja: en, ru, ko: en, es, ar: en };
 
 export function fundCopy(locale: Locale): FundCopy {
   return ALL[locale] ?? en;

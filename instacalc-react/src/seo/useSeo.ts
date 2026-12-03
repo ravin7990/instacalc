@@ -37,7 +37,11 @@ export function useSeo(meta: SeoMeta) {
     setLink("canonical", canonical);
     syncAlternates(meta.alternates);
 
-    document.documentElement.lang = LOCALE_META[meta.locale as Locale].htmlLang;
+    const localeMeta = LOCALE_META[meta.locale as Locale];
+    document.documentElement.lang = localeMeta.htmlLang;
+    // Arabic is right-to-left; keeping dir in sync with the locale means a
+    // client-side navigation into an Arabic page flips the whole document.
+    document.documentElement.dir = localeMeta.dir;
   }, [meta]);
 }
 

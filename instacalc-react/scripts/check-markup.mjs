@@ -97,6 +97,32 @@ const IMPLEMENTED = new Set([
   "/es/calculadora-trigonometria.html", "/es/calculadora-hormigon-concreto.html",
   "/es/calculadora-galon-a-litro.html",
 
+  // Digital tools (text utilities) across all 6 languages
+  "/digitaltools/wordcounter.html", "/digitaltools/charactercounter.html",
+  "/digitaltools/caseconverter.html", "/digitaltools/removeduplicatelines.html",
+  "/digitaltools/sentencecounter.html", "/digitaltools/passwordgenerator.html",
+  "/digitaltools/loremipsumgenerator.html",
+  "/ja/digitaltools/wordcounter.html", "/ja/digitaltools/charactercounter.html",
+  "/ja/digitaltools/caseconverter.html", "/ja/digitaltools/removeduplicatelines.html",
+  "/ja/digitaltools/sentencecounter.html", "/ja/digitaltools/passwordgenerator.html",
+  "/ja/digitaltools/loremipsumgenerator.html",
+  "/ru/digitaltools/wordcounter.html", "/ru/digitaltools/charactercounter.html",
+  "/ru/digitaltools/caseconverter.html", "/ru/digitaltools/removeduplicatelines.html",
+  "/ru/digitaltools/sentencecounter.html", "/ru/digitaltools/passwordgenerator.html",
+  "/ru/digitaltools/loremipsumgenerator.html",
+  "/ko/digitaltools/wordcounter.html", "/ko/digitaltools/charactercounter.html",
+  "/ko/digitaltools/caseconverter.html", "/ko/digitaltools/removeduplicatelines.html",
+  "/ko/digitaltools/sentencecounter.html", "/ko/digitaltools/passwordgenerator.html",
+  "/ko/digitaltools/loremipsumgenerator.html",
+  "/es/digitaltools/contador-de-palabras.html", "/es/digitaltools/contador-de-caracteres.html",
+  "/es/digitaltools/convertidor-mayusculas-minusculas.html", "/es/digitaltools/eliminar-lineas-duplicadas.html",
+  "/es/digitaltools/contador-de-oraciones.html", "/es/digitaltools/generador-de-contrasenas.html",
+  "/es/digitaltools/generador-lorem-ipsum.html",
+  "/ar/digitaltools/wordcounter.html", "/ar/digitaltools/charactercounter.html",
+  "/ar/digitaltools/caseconverter.html", "/ar/digitaltools/removeduplicatelines.html",
+  "/ar/digitaltools/sentencecounter.html", "/ar/digitaltools/passwordgenerator.html",
+  "/ar/digitaltools/loremipsumgenerator.html",
+
   // Mutual fund and remaining date tools
   "/mutualfundreturncalculator.html", "/ja/mutualfundreturncalculator.html",
   "/ru/mutualfundreturncalculator.html",
@@ -152,6 +178,11 @@ const KV_SUBJECTS = [
   "severance", "holiday", "pyeong", "brokerage", "jeonse", "acquisition", "unemployment",
   "iva", "edad", "cumpleanos", "dias", "semanas", "horas", "minutos",
   "zona-horaria", "triangulos", "trigonometria", "hormigon", "galon",
+  // Digital text tools report figures in a result grid, not a year-wise table.
+  "wordcounter", "charactercounter", "caseconverter", "removeduplicatelines",
+  "sentencecounter", "passwordgenerator", "loremipsumgenerator",
+  // Spanish digital tools use translated slugs.
+  "palabras", "caracteres", "mayusculas", "duplicadas", "oraciones", "contrasenas", "lorem-ipsum",
 ];
 
 /** True when the page is one of the key/value-style tools. */
@@ -223,8 +254,11 @@ for (const page of Object.values(seo.pages)) {
     const ranges = body.match(/<input[^>]*type="range"[^>]*>/g) ?? [];
     const dates = body.match(/<input[^>]*type="date"[^>]*>/g) ?? [];
     const selects = body.match(/<select/g) ?? [];
+    // The text tools take a paragraph in a <textarea> instead of numbers.
+    const textareas = body.match(/<textarea/g) ?? [];
     const labels = body.match(/<label/g) ?? [];
-    const total = numbers.length + ranges.length + dates.length + selects.length;
+    const total =
+      numbers.length + ranges.length + dates.length + selects.length + textareas.length;
 
     if (total === 0) note(`${page.path} — calculator has no form controls`);
 

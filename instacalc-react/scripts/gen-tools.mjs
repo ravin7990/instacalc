@@ -12,11 +12,11 @@
  *
  * Run: node scripts/gen-tools.mjs
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-const LOCALES = ["en", "us", "ja", "ru", "ko", "es"];
+const LOCALES = ["en", "us", "ja", "ru", "ko", "es", "ar"];
 
 const seo = JSON.parse(readFileSync(join(ROOT, "src/data/seo.generated.json"), "utf8"));
 const paths = Object.values(seo.pages).map((p) => p.path);
@@ -28,6 +28,16 @@ for (const path of paths) {
   let locale = "en";
   if (seg.length > 0 && LOCALES.includes(seg[0]) && seg[0] !== "en") locale = seg[0];
   byLocale[locale].push(path);
+}
+
+// The Arabic pages that predate the React edition are copied verbatim from
+// ../ar, so they have no record in the SEO dataset. Registering the ones that
+// exist keeps the Arabic chrome links to home, About, Contact and Privacy
+// pointing at Arabic documents instead of the English originals.
+const AR_LEGACY = ["/ar/", "/ar/aboutus.html", "/ar/contactus.html", "/ar/privacypolicy.html"];
+for (const path of AR_LEGACY) {
+  const file = path === "/ar/" ? "index.html" : path.replace("/ar/", "");
+  if (existsSync(join(ROOT, "..", "ar", file))) byLocale.ar.push(path);
 }
 
 for (const l of LOCALES) byLocale[l].sort();

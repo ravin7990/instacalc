@@ -20,6 +20,7 @@ const SWITCHER_LABEL: Record<Locale, string> = {
   ru: "RU (RU)",
   ko: "KR (KO)",
   es: "ES (ES)",
+  ar: "AR (AR)",
 };
 
 /**
@@ -94,18 +95,7 @@ export function SiteHeader({ locale, nav, homeHref, badge }: SiteHeaderProps) {
               id="langSelect"
               value={locale}
               onChange={(e) => {
-                const raw = e.target.value;
-                if (raw === "ar") {
-                  trackLanguageSwitch(locale, "ar");
-                  try {
-                    window.localStorage.setItem(LANG_STORAGE_KEY, "ar");
-                  } catch {
-                    /* private mode — navigation still works */
-                  }
-                  window.location.href = "/ar/";
-                  return;
-                }
-                const next = raw as Locale;
+                const next = e.target.value as Locale;
                 trackLanguageSwitch(locale, next);
                 try {
                   window.localStorage.setItem(LANG_STORAGE_KEY, next);
@@ -120,7 +110,6 @@ export function SiteHeader({ locale, nav, homeHref, badge }: SiteHeaderProps) {
                   {SWITCHER_LABEL[l]} · {LOCALE_META[l].label}
                 </option>
               ))}
-              <option value="ar">AR (AR) · العربية</option>
             </select>
             <Icon name="globe" size={16} />
           </div>

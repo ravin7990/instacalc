@@ -101,6 +101,52 @@ export const ROUTES: RouteDef[] = [
   { path: "/us/triangle-calculator.html", locale: "us", load: () => import("@/calculators/geometry/TriangleCalculator"), implemented: true },
   { path: "/us/trianglecalculator.html", locale: "us", load: () => import("@/calculators/geometry/TriangleCalculator"), implemented: true },
 
+  // --- Digital tools: text utilities that run entirely in the browser ---
+  { path: "/digitaltools/wordcounter.html", locale: "en", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/digitaltools/charactercounter.html", locale: "en", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/digitaltools/caseconverter.html", locale: "en", load: () => import("@/calculators/digital/CaseConverter"), implemented: true },
+  { path: "/digitaltools/removeduplicatelines.html", locale: "en", load: () => import("@/calculators/digital/DuplicateLineRemover"), implemented: true },
+  { path: "/digitaltools/sentencecounter.html", locale: "en", load: () => import("@/calculators/digital/SentenceCounter"), implemented: true },
+  { path: "/digitaltools/passwordgenerator.html", locale: "en", load: () => import("@/calculators/digital/PasswordGenerator"), implemented: true },
+  { path: "/digitaltools/loremipsumgenerator.html", locale: "en", load: () => import("@/calculators/digital/LoremIpsumGenerator"), implemented: true },
+
+  // --- Digital tools, localised ---
+  { path: "/ja/digitaltools/wordcounter.html", locale: "ja", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ja/digitaltools/charactercounter.html", locale: "ja", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ja/digitaltools/caseconverter.html", locale: "ja", load: () => import("@/calculators/digital/CaseConverter"), implemented: true },
+  { path: "/ja/digitaltools/removeduplicatelines.html", locale: "ja", load: () => import("@/calculators/digital/DuplicateLineRemover"), implemented: true },
+  { path: "/ja/digitaltools/sentencecounter.html", locale: "ja", load: () => import("@/calculators/digital/SentenceCounter"), implemented: true },
+  { path: "/ja/digitaltools/passwordgenerator.html", locale: "ja", load: () => import("@/calculators/digital/PasswordGenerator"), implemented: true },
+  { path: "/ja/digitaltools/loremipsumgenerator.html", locale: "ja", load: () => import("@/calculators/digital/LoremIpsumGenerator"), implemented: true },
+  { path: "/ru/digitaltools/wordcounter.html", locale: "ru", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ru/digitaltools/charactercounter.html", locale: "ru", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ru/digitaltools/caseconverter.html", locale: "ru", load: () => import("@/calculators/digital/CaseConverter"), implemented: true },
+  { path: "/ru/digitaltools/removeduplicatelines.html", locale: "ru", load: () => import("@/calculators/digital/DuplicateLineRemover"), implemented: true },
+  { path: "/ru/digitaltools/sentencecounter.html", locale: "ru", load: () => import("@/calculators/digital/SentenceCounter"), implemented: true },
+  { path: "/ru/digitaltools/passwordgenerator.html", locale: "ru", load: () => import("@/calculators/digital/PasswordGenerator"), implemented: true },
+  { path: "/ru/digitaltools/loremipsumgenerator.html", locale: "ru", load: () => import("@/calculators/digital/LoremIpsumGenerator"), implemented: true },
+  { path: "/ko/digitaltools/wordcounter.html", locale: "ko", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ko/digitaltools/charactercounter.html", locale: "ko", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ko/digitaltools/caseconverter.html", locale: "ko", load: () => import("@/calculators/digital/CaseConverter"), implemented: true },
+  { path: "/ko/digitaltools/removeduplicatelines.html", locale: "ko", load: () => import("@/calculators/digital/DuplicateLineRemover"), implemented: true },
+  { path: "/ko/digitaltools/sentencecounter.html", locale: "ko", load: () => import("@/calculators/digital/SentenceCounter"), implemented: true },
+  { path: "/ko/digitaltools/passwordgenerator.html", locale: "ko", load: () => import("@/calculators/digital/PasswordGenerator"), implemented: true },
+  { path: "/ko/digitaltools/loremipsumgenerator.html", locale: "ko", load: () => import("@/calculators/digital/LoremIpsumGenerator"), implemented: true },
+  { path: "/es/digitaltools/contador-de-palabras.html", locale: "es", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/es/digitaltools/contador-de-caracteres.html", locale: "es", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/es/digitaltools/convertidor-mayusculas-minusculas.html", locale: "es", load: () => import("@/calculators/digital/CaseConverter"), implemented: true },
+  { path: "/es/digitaltools/eliminar-lineas-duplicadas.html", locale: "es", load: () => import("@/calculators/digital/DuplicateLineRemover"), implemented: true },
+  { path: "/es/digitaltools/contador-de-oraciones.html", locale: "es", load: () => import("@/calculators/digital/SentenceCounter"), implemented: true },
+  { path: "/es/digitaltools/generador-de-contrasenas.html", locale: "es", load: () => import("@/calculators/digital/PasswordGenerator"), implemented: true },
+  { path: "/es/digitaltools/generador-lorem-ipsum.html", locale: "es", load: () => import("@/calculators/digital/LoremIpsumGenerator"), implemented: true },
+  { path: "/ar/digitaltools/wordcounter.html", locale: "ar", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ar/digitaltools/charactercounter.html", locale: "ar", load: () => import("@/calculators/digital/TextCounter"), implemented: true },
+  { path: "/ar/digitaltools/caseconverter.html", locale: "ar", load: () => import("@/calculators/digital/CaseConverter"), implemented: true },
+  { path: "/ar/digitaltools/removeduplicatelines.html", locale: "ar", load: () => import("@/calculators/digital/DuplicateLineRemover"), implemented: true },
+  { path: "/ar/digitaltools/sentencecounter.html", locale: "ar", load: () => import("@/calculators/digital/SentenceCounter"), implemented: true },
+  { path: "/ar/digitaltools/passwordgenerator.html", locale: "ar", load: () => import("@/calculators/digital/PasswordGenerator"), implemented: true },
+  { path: "/ar/digitaltools/loremipsumgenerator.html", locale: "ar", load: () => import("@/calculators/digital/LoremIpsumGenerator"), implemented: true },
+
   // --- Prose pages: about, contact, privacy, terms, disclaimer, data deletion ---
   { path: "/aboutus.html", locale: "en", load: () => import("@/pages/ContentPage"), implemented: true },
   { path: "/contactus.html", locale: "en", load: () => import("@/pages/ContactPage"), implemented: true },
@@ -294,7 +340,7 @@ const ROUTE_MAP = new Map(ROUTES.map((r) => [r.path, r]));
 const genericLoader: PageLoader = () => import("@/pages/GenericPage");
 
 /** Locale prefixes that appear in site paths. */
-const LOCALE_SEGMENTS = new Set(["us", "ja", "ru", "ko", "es"]);
+const LOCALE_SEGMENTS = new Set(["us", "ja", "ru", "ko", "es", "ar"]);
 
 /**
  * Derives the locale from a path. Derived rather than looked up so the router

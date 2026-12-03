@@ -118,7 +118,8 @@ const es: VolCopy = {
   cubicFeet: "Pies cúbicos (ft³)",
 };
 
-const ALL: Record<Locale, VolCopy> = { en, us, ja, ru, ko, es };
+// No Arabic volume page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, VolCopy> = { en, us, ja, ru, ko, es, ar: en };
 
 export function volCopy(locale: Locale): VolCopy {
   return ALL[locale] ?? en;

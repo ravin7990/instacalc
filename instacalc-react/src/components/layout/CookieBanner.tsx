@@ -46,6 +46,12 @@ const COPY: Record<Locale, { text: string; privacy: string; accept: string; esse
     accept: "Aceptar todas",
     essential: "Solo esenciales",
   },
+  ar: {
+    text: "نستخدم ملفات تعريف الارتباط وتقنيات مشابهة (منها Google AdSense وAnalytics) لضمان الأمان وتحليل الزيارات وتخصيص تجربتك.",
+    privacy: "سياسة الخصوصية",
+    accept: "قبول الكل",
+    essential: "الضرورية فقط",
+  },
 };
 
 export function CookieBanner({ locale }: CookieBannerProps) {

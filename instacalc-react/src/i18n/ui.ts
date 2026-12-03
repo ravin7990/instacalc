@@ -417,7 +417,46 @@ const es: UiStrings = {
   regionBadge: { es: "ES" },
 };
 
-export const UI: Record<Locale, UiStrings> = { en, us: en, ja, ru, ko, es };
+const ar: UiStrings = {
+  ...en,
+  home: "الرئيسية",
+  about: "من نحن",
+  contact: "اتصل بنا",
+  privacy: "سياسة الخصوصية",
+  terms: "الشروط والأحكام",
+  deleteAccount: "حذف الحساب",
+  footerTagline: "InstaCalc.in — حاسبات ومحوّلات موثوقة للاستخدام اليومي.",
+  allTools: "كل الأدوات",
+  language: "اختر المنطقة / اللغة",
+  menu: "فتح القائمة",
+  closeMenu: "إغلاق القائمة",
+  backToTop: "إلى الأعلى",
+  reset: "إعادة تعيين",
+  resultsHeadline: "النتيجة",
+  copySummary: "نسخ النتيجة",
+  copied: "تم النسخ",
+  copyFailed: "تعذّر النسخ",
+  share: "مشاركة",
+  shared: "تم نسخ الرابط!",
+  shareFailed: "تعذّرت المشاركة",
+  exportCsv: "تصدير CSV",
+  exportedCsv: "تم تصدير CSV",
+  compare: "مقارنة",
+  clearCompare: "مسح",
+  results: "النتائج",
+  faq: "الأسئلة الشائعة",
+  relatedCalculators: "حاسبات ذات صلة",
+  calculateNow: "احسب الآن",
+  breadcrumbHome: "الرئيسية",
+  notFoundTitle: "الصفحة غير موجودة",
+  notFoundBody: "الأداة التي تبحث عنها غير متاحة.",
+  browseTools: "تصفّح كل الحاسبات",
+  skipToContent: "تجاوز إلى المحتوى الرئيسي",
+  allRightsReserved: "جميع الحقوق محفوظة.",
+  regionBadge: { ar: "العربية" },
+};
+
+export const UI: Record<Locale, UiStrings> = { en, us: en, ja, ru, ko, es, ar };
 
 export function ui(locale: Locale): UiStrings {
   return UI[locale] ?? en;

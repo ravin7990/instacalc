@@ -204,7 +204,8 @@ const es: FieldCopy = {
   inclusive: "Importe con IVA",
 };
 
-const ALL: Record<Locale, FieldCopy> = { en, us, ja, ru, ko, es };
+// No Arabic calculator page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, FieldCopy> = { en, us, ja, ru, ko, es, ar: en };
 
 export function fieldCopy(locale: Locale): FieldCopy {
   return ALL[locale] ?? en;

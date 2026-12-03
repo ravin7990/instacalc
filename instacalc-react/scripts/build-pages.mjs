@@ -197,7 +197,13 @@ function buildHead(page, css, entry, body, opts = {}) {
       ? "ru"
       : page.locale === "es"
       ? "es"
+      : page.locale === "ar"
+      ? "ar"
       : "en";
+
+  // Arabic is the only right-to-left edition; the direction belongs on <html>
+  // so it is in place before any CSS or JavaScript runs.
+  const htmlDir = page.locale === "ar" ? ' dir="rtl"' : "";
 
   // AdSense is disabled; monetization is handled by in-app ad units on non-excluded pages.
   const adsenseTag = "";
@@ -215,7 +221,7 @@ function buildHead(page, css, entry, body, opts = {}) {
   ].filter(Boolean).join("\n  ");
 
   return `<!doctype html>
-<html lang="${htmlLang}"${marker}>
+<html lang="${htmlLang}"${htmlDir}${marker}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -236,7 +242,7 @@ function buildHead(page, css, entry, body, opts = {}) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="InstaCalc">
-  <meta property="og:locale" content="${esc(page.ogLocale ?? (page.locale === "us" ? "en_US" : page.locale === "ja" ? "ja_JP" : page.locale === "ko" ? "ko_KR" : page.locale === "ru" ? "ru_RU" : page.locale === "es" ? "es_ES" : "en_IN"))}">
+  <meta property="og:locale" content="${esc(page.ogLocale ?? (page.locale === "us" ? "en_US" : page.locale === "ja" ? "ja_JP" : page.locale === "ko" ? "ko_KR" : page.locale === "ru" ? "ru_RU" : page.locale === "es" ? "es_ES" : page.locale === "ar" ? "ar_SA" : "en_IN"))}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(page.ogTitle ?? page.title)}">
   <meta name="twitter:description" content="${esc(page.description)}">

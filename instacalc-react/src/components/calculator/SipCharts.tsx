@@ -40,6 +40,12 @@ interface BreakdownLabels {
 }
 
 const BREAKDOWN_LABELS: Record<Locale, BreakdownLabels> = {
+  ar: {
+    invested: "إجمالي المستثمر",
+    returns: "الأرباح المتوقعة",
+    centerBadge: "الأرباح",
+    ariaLabel: "مخطط دائري لنسبة المبلغ المستثمر إلى الأرباح المتوقعة",
+  },
   en: {
     invested: "Total Invested",
     returns: "Estimated Returns",
@@ -201,6 +207,15 @@ interface GrowthLabels {
 }
 
 const GROWTH_LABELS: Record<Locale, GrowthLabels> = {
+  ar: {
+    title: "مسار نمو الثروة",
+    subtitle: "رأس المال المتوقع مقابل إجمالي المستثمر عبر الزمن",
+    corpus: "رأس المال المتوقع",
+    invested: "إجمالي المستثمر",
+    yearPrefix: "سنة ",
+    yearSuffix: "",
+    ariaLabel: "مخطط مساحي لنمو الثروة المتوقعة خلال مدة الاستثمار",
+  },
   en: {
     title: "Wealth Growth Journey",
     subtitle: "Projected corpus vs total invested over time",

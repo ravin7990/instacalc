@@ -155,7 +155,29 @@ const es: SipCopy = {
   oneTime: "Inversión única",
 };
 
-const ALL: Record<Locale, SipCopy> = { en, us, ja, ru, ko, es };
+const ar: SipCopy = {
+  monthly: "مبلغ الاستثمار الشهري",
+  rate: "العائد السنوي المتوقع",
+  rateSuffix: "%",
+  years: "مدة الاستثمار",
+  yearsSuffix: "سنة",
+  stepUp: "الزيادة السنوية",
+  inflation: "التضخم المتوقع",
+  invested: "إجمالي المستثمر",
+  corpus: "رأس المال المتوقع",
+  returns: "الأرباح المتوقعة",
+  realCorpus: "القيمة المعدّلة بالتضخم",
+  realReturns: "الأرباح الحقيقية",
+  progress: "النمو السنوي",
+  goal: "مخطّط الهدف",
+  goalTarget: "المبلغ المستهدف",
+  goalYears: "السنوات حتى الهدف",
+  requiredSip: "الاستثمار الشهري المطلوب",
+  advanced: "خيارات متقدمة",
+  oneTime: "استثمار لمرة واحدة",
+};
+
+const ALL: Record<Locale, SipCopy> = { en, us, ja, ru, ko, es, ar };
 
 export function sipCopy(locale: Locale): SipCopy {
   return ALL[locale] ?? en;

@@ -24,6 +24,7 @@ describe("pageExists", () => {
     expect(pageExists("ru", "/ru/")).toBe(true);
     expect(pageExists("ko", "/ko/")).toBe(true);
     expect(pageExists("es", "/es/")).toBe(true);
+    expect(pageExists("ar", "/ar/")).toBe(true);
   });
 
   it("resolves a bare filename strictly within the locale", () => {
@@ -144,6 +145,16 @@ describe("buildNav", () => {
     ]);
   });
 
+  it("renders the Arabic nav, home pointing at the legacy /ar/ homepage", () => {
+    expect(buildNav("ar").map((l) => l.href)).toEqual([
+      "/ar/",
+      "/ar/#tools",
+      "/ar/aboutus.html",
+      "/ar/contactus.html",
+      "/ar/privacypolicy.html",
+    ]);
+  });
+
   it("renders a full nav for /es/, pointing home to /es/", () => {
     expect(buildNav("es").map((l) => l.href)).toEqual([
       "/es/",
@@ -172,6 +183,8 @@ describe("localeHome", () => {
     expect(localeHome("ru")).toBe("/ru/");
     expect(localeHome("ko")).toBe("/ko/");
     expect(localeHome("es")).toBe("/es/");
+    // The Arabic homepage is the legacy RTL edition at /ar/.
+    expect(localeHome("ar")).toBe("/ar/");
   });
 
   it("always resolves, for every locale", () => {
@@ -200,11 +213,15 @@ describe("toolGroups", () => {
 
   it("lists the full catalogue for /en/ but a subset elsewhere", () => {
     const count = (l: Locale) => toolGroups(l).reduce((n, g) => n + g.tools.length, 0);
-    expect(count("en")).toBe(31);
+    // 31 migrated calculators plus the 7 digital tools.
+    expect(count("en")).toBe(38);
     expect(count("us")).toBe(23);
     expect(count("ru")).toBeLessThan(count("en"));
-    // /ko/ now carries 39 localized calculators in its catalogue.
-    expect(count("ko")).toBe(39);
-    expect(count("es")).toBe(27);
+    // All 7 digital tools are localised into ja, ru, ko, es and ar.
+    expect(count("ja")).toBe(37);
+    expect(count("ru")).toBe(26);
+    expect(count("ko")).toBe(46);
+    expect(count("es")).toBe(34);
+    expect(count("ar")).toBe(7);
   });
 });

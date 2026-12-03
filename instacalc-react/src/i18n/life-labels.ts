@@ -96,7 +96,8 @@ const es: CatCopy = {
   yearsSuffix: "años",
 };
 
-const ALL: Record<Locale, CatCopy> = { en, us, ja, ru, ko, es };
+// No Arabic cat-age page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, CatCopy> = { en, us, ja, ru, ko, es, ar: en };
 
 export function catCopy(locale: Locale): CatCopy {
   return ALL[locale] ?? en;

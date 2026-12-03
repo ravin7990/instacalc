@@ -274,6 +274,8 @@ const es: PlanCopy = {
 };
 
 const ALL: Record<Locale, PlanCopy> = {
+  // No Arabic retirement page exists yet; the type requires a key.
+  ar: en,
   en,
   us: en,
   ja: en,

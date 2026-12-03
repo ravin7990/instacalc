@@ -270,7 +270,8 @@ const es: UsCopy = {
   nestEgg: "Fondo para la jubilación",
 };
 
-const ALL: Record<Locale, UsCopy> = { en, us: en, ja: en, ru, ko: en, es };
+// No Arabic US-edition page exists yet; the type requires a key, so English stands in.
+const ALL: Record<Locale, UsCopy> = { en, us: en, ja: en, ru, ko: en, es, ar: en };
 
 export function usCopy(locale: Locale): UsCopy {
   return ALL[locale] ?? en;

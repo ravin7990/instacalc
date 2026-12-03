@@ -30,6 +30,7 @@ export function buildNav(locale: Locale): NavLink[] {
       { href: "/#financial", label: "Financial" },
       { href: "/#date-time", label: "Date & Time" },
       { href: "/#more-tools", label: "Math & Tools" },
+      { href: "/#digital", label: "Digital Tools" },
     ],
     us: [
       { href: "/us/#retirement", label: "Retirement" },
@@ -56,6 +57,8 @@ export function buildNav(locale: Locale): NavLink[] {
       { href: "/es/#es-time", label: "Fecha y hora" },
       { href: "/es/#es-geometry", label: "Geometría y obra" },
     ],
+    // The Arabic homepage is the legacy RTL edition, whose tools section is #tools.
+    ar: [{ href: "/ar/#tools", label: "الأدوات" }],
   };
 
   const pages: Array<[string, string]> = [

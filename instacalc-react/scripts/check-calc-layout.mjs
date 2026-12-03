@@ -58,13 +58,15 @@ for (const file of walk(DIST)) {
     problems.push(`${rel} — calculator two-column grid missing`);
   }
   // Inputs must stay server-rendered so the tool works without JS. Date-based
-  // tools use <input type="date"> rather than a slider, so accept either.
+  // tools use <input type="date"> rather than a slider, and the text tools paste
+  // a paragraph into a <textarea>, so all of those count.
   const hasControl =
     /type="range"/.test(body) ||
     /type="date"/.test(body) ||
     /type="time"/.test(body) ||
     /type="number"/.test(body) ||
-    /<select[\s>]/.test(body);
+    /<select[\s>]/.test(body) ||
+    /<textarea[\s>]/.test(body);
   if (!hasControl) {
     problems.push(`${rel} — no form control in prerendered output`);
   }

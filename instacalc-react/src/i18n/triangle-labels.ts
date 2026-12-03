@@ -679,13 +679,15 @@ const es: TriangleLabels = {
   },
 };
 
-const ALL_LABELS: Record<Locale, TriangleLabels> = { en, us, ja, ru, ko, es };
+// No Arabic triangle page exists yet; the type requires a key, so English stands in.
+const ALL_LABELS: Record<Locale, TriangleLabels> = { en, us, ja, ru, ko, es, ar: en };
 
 export function triangleLabels(locale: Locale): TriangleLabels {
   return ALL_LABELS[locale] ?? en;
 }
 
 const METHOD_TRANSLATIONS: Record<Locale, Record<string, string>> = {
+  ar: {},
   en: {},
   us: {},
   es: {
@@ -771,6 +773,7 @@ const METHOD_TRANSLATIONS: Record<Locale, Record<string, string>> = {
 };
 
 const ERROR_TRANSLATIONS: Record<Locale, Record<string, string>> = {
+  ar: {},
   en: {},
   us: {},
   es: {
