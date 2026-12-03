@@ -463,6 +463,10 @@ const ENGLISH_REDIRECTS = [
   ["duration/daycountercalculator.html", "/duration/dayscalculator.html", "Days Calculator"],
   ["duration/timecountercalculator.html", "/duration/hourcalculator.html", "Hours Calculator"],
   ["salarycalculator.html", "/incometaxcalculator.html", "Income Tax Calculator"],
+  ["about.html", "/aboutus.html", "About InstaCalc"],
+  ["contact.html", "/contactus.html", "Contact InstaCalc"],
+  ["privacy-policy.html", "/privacypolicy.html", "Privacy Policy"],
+  ["ko/terms.html", "/terms.html", "Terms & Conditions"],
 ];
 
 for (const [oldRel, newPath, title] of ENGLISH_REDIRECTS) {

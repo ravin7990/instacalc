@@ -8,7 +8,7 @@
  *
  * Run: node scripts/gen-sitemap.mjs
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -94,13 +94,45 @@ ${urls}
 `;
 }
 
+// Collect indexable static Arabic pages from ../ar/ so both dist/ar/sitemap.xml
+// and dist/sitemap.xml include the full Arabic portal alongside /ar/digitaltools/*.
+const AR_DIR = join(ROOT, "..", "ar");
+const arStaticEntries = [];
+if (existsSync(AR_DIR)) {
+  for (const file of readdirSync(AR_DIR).filter((f) => f.endsWith(".html")).sort()) {
+    const html = readFileSync(join(AR_DIR, file), "utf8");
+    const robots =
+      (html.match(/<meta[^>]*name="robots"[^>]*content="([^"]*)"/i) ||
+        html.match(/<meta[^>]*content="([^"]*)"[^>]*name="robots"/i) ||
+        [])[1] ?? "";
+    if (/noindex/i.test(robots)) continue;
+    const path = file === "index.html" ? "/ar/" : `/ar/${file}`;
+    const alternates = [
+      ...html.matchAll(/<link[^>]*rel="alternate"[^>]*hreflang="([^"]+)"[^>]*href="([^"]+)"/gi),
+      ...html.matchAll(/<link[^>]*href="([^"]+)"[^>]*hreflang="([^"]+)"[^>]*rel="alternate"/gi),
+    ].map((m) => (m[1].startsWith("http") ? { hreflang: m[2], href: m[1] } : { hreflang: m[1], href: m[2] }));
+    arStaticEntries.push({
+      path,
+      locale: "ar",
+      source: `ar/${file}`,
+      title: "",
+      description: "",
+      alternates,
+    });
+  }
+}
+
+const allEntries = [...entries, ...arStaticEntries].sort((a, b) =>
+  a.path === "/" ? -1 : b.path === "/" ? 1 : a.path.localeCompare(b.path),
+);
+
 // 1. Write consolidated sitemap.xml
-writeFileSync(join(DIST, "sitemap.xml"), buildUrlset(entries), "utf8");
+writeFileSync(join(DIST, "sitemap.xml"), buildUrlset(allEntries), "utf8");
 
 // 2. Write regional sitemaps
-const locales = ["us", "ja", "ru", "ko", "es"];
+const locales = ["us", "ja", "ru", "ko", "es", "ar"];
 for (const loc of locales) {
-  const locEntries = entries.filter((p) => p.locale === loc || p.path.startsWith(`/${loc}/`));
+  const locEntries = allEntries.filter((p) => p.locale === loc || p.path.startsWith(`/${loc}/`));
   if (locEntries.length > 0) {
     const locDir = join(DIST, loc);
     if (!existsSync(locDir)) mkdirSync(locDir, { recursive: true });
@@ -109,12 +141,18 @@ for (const loc of locales) {
   }
 }
 
+// Also keep ../ar/sitemap.xml in sync with the generated Arabic sitemap.
+const arDistSitemap = join(DIST, "ar", "sitemap.xml");
+if (existsSync(arDistSitemap) && existsSync(AR_DIR)) {
+  writeFileSync(join(AR_DIR, "sitemap.xml"), readFileSync(arDistSitemap, "utf8"), "utf8");
+}
+
 // 3. Write sitemap-index.xml
 const indexSitemaps = [
   `${ORIGIN}/sitemap.xml`,
-  ...locales.map((l) => `${ORIGIN}/${l}/sitemap.xml`),
-  // The Arabic edition ships its own sitemap, copied by build-pages.mjs.
-  ...(existsSync(join(DIST, "ar", "sitemap.xml")) ? [`${ORIGIN}/ar/sitemap.xml`] : []),
+  ...locales
+    .filter((l) => existsSync(join(DIST, l, "sitemap.xml")))
+    .map((l) => `${ORIGIN}/${l}/sitemap.xml`),
 ];
 const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -175,6 +213,6 @@ if (koEntries.length > 0) {
 }
 
 const legacyCount = lastmod.size;
-console.log(`[gen-sitemap] ${entries.length} indexable URLs -> dist/sitemap.xml`);
+console.log(`[gen-sitemap] ${allEntries.length} indexable URLs -> dist/sitemap.xml`);
 console.log(`[gen-sitemap] wrote dist/sitemap-index.xml with ${indexSitemaps.length} regional sitemaps`);
 console.log(`[gen-sitemap] (legacy sitemap had ${legacyCount}; ${Object.keys(seo.pages).length - entries.length} duplicates excluded as noindex)`);
