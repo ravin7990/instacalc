@@ -47,7 +47,15 @@ export default function EpfCalculator({ seo }: { seo: SeoRecord }) {
       min: 5_000, max: 500_000, step: 500,
       slider: { min: 10_000, max: 200_000, step: 500 },
       prefix: p,
-      chips: [15_000, 25_000, 50_000, 100_000, 200_000].map((v) => ({ label: `${p}${v / 1000}K`, value: v })),
+      chips: [15_000, 25_000, 50_000, 100_000, 200_000].map((v) => ({
+        label:
+          seo.locale === "ja"
+            ? `${v / 10_000}万円`
+            : seo.locale === "ru"
+            ? `${v / 1000} тыс. ₽`
+            : `${p}${v / 1000}K`,
+        value: v,
+      })),
     },
     { key: "age", label: c.currentAge, value: s.age, min: 18, max: 60, step: 1, suffix: c.years,
       chips: [22, 25, 30, 35, 40].map((v) => ({ label: `${v}`, value: v })) },

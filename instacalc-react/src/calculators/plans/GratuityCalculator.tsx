@@ -70,7 +70,15 @@ export default function GratuityCalculator({ seo }: { seo: SeoRecord }) {
       min: 5_000, max: 1_000_000, step: 500,
       slider: { min: 10_000, max: 500_000, step: 500 },
       prefix: p,
-      chips: [25_000, 50_000, 75_000, 100_000, 200_000].map((v) => ({ label: `${p}${v / 1000}K`, value: v })),
+      chips: [25_000, 50_000, 75_000, 100_000, 200_000].map((v) => ({
+        label:
+          seo.locale === "ja"
+            ? `${v / 10_000}万円`
+            : seo.locale === "ru"
+            ? `${v / 1000} тыс. ₽`
+            : `${p}${v / 1000}K`,
+        value: v,
+      })),
     },
     { key: "years", label: c.yearsOfService, value: years, min: 0, max: 40, step: 1,
       slider: { min: 1, max: 30, step: 1 },

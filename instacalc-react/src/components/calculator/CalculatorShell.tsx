@@ -28,7 +28,7 @@ import {
 import { RelatedCalculators } from "@/components/calculator/RelatedCalculators";
 import { AdBanner, NativeAdBanner } from "@/components/ads/AdUnits";
 import { useCurrency } from "@/app/CurrencyContext";
-import { SUPPORTED_CURRENCIES, getEffectiveCurrency } from "@/lib/currency";
+import { SUPPORTED_CURRENCIES, getEffectiveCurrency, getLocaleTag } from "@/lib/currency";
 
 export interface ResultItem {
   label: string;
@@ -155,7 +155,7 @@ export function CalculatorShell({
   useEffect(() => {
     try {
       const dateLocale =
-        locale === "ja" ? "ja-JP" : locale === "ko" ? "ko-KR" : locale === "ru" ? "ru-RU" : locale === "es" ? "es-ES" : "en-US";
+        getLocaleTag(locale);
       setPrintDate(
         new Intl.DateTimeFormat(dateLocale, {
           year: "numeric",

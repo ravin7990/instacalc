@@ -8,7 +8,7 @@ import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { calculateCagr, futureValue } from "@/engines/retirement-plans";
 import { planCopy } from "@/i18n/retirement-labels";
-import { formatWithUnits, symbol, money as moneyFormat } from "@/lib/currency";
+import { formatWithUnits, symbol, money as moneyFormat, formatDecimal } from "@/lib/currency";
 import { useCurrency } from "@/app/CurrencyContext";
 import { JaCagrArticle } from "@/components/articles/ja/JaCagrArticle";
 import { RuCagrArticle } from "@/components/articles/ru/RuCagrArticle";
@@ -77,8 +77,8 @@ export default function CagrCalculator({ seo }: { seo: SeoRecord }) {
   const rows = result
     ? [
         { key: c.profit, value: money(result.profit) },
-        { key: c.absoluteReturn, value: `${result.absoluteReturn.toFixed(2)}%` },
-        { key: c.multiplier, value: `${result.multiplier.toFixed(2)}x` },
+        { key: c.absoluteReturn, value: `${formatDecimal(seo.locale, result.absoluteReturn, 2)}%` },
+        { key: c.multiplier, value: `${formatDecimal(seo.locale, result.multiplier, 2)}x` },
       ]
     : [];
 
@@ -125,7 +125,7 @@ export default function CagrCalculator({ seo }: { seo: SeoRecord }) {
           summary={
             result
               ? mode === 0
-                ? { label: c.cagr, value: `${result.cagr.toFixed(2)}%` }
+                ? { label: c.cagr, value: `${formatDecimal(seo.locale, result.cagr, 2)}%` }
                 : { label: c.maturity, value: money(result.futureValue) }
               : null
           }

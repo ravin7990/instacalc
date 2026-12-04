@@ -316,7 +316,7 @@
 
     function tick() {
       const res = arEngines.calculateCountdown(activeTargetDate);
-      document.getElementById('cntDays').innerText = res.days;
+      document.getElementById('cntDays').innerText = res.days.toLocaleString('ar-SA-u-nu-latn');
       document.getElementById('cntHours').innerText = res.hours;
       document.getElementById('cntMinutes').innerText = res.minutes;
       document.getElementById('cntSeconds').innerText = res.seconds;
@@ -346,7 +346,7 @@
           b.style.background = '#fff';
         });
         activeTargetDate = this.value;
-        document.getElementById('eventDescText').innerText = 'موعد مخصص: ' + this.value;
+        let formattedCustomDate = this.value; try { const dt = new Date(this.value + (this.value.includes('T') ? '' : 'T00:00:00')); if (!Number.isNaN(dt.getTime())) { formattedCustomDate = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { dateStyle: 'long' }).format(dt); } } catch {} document.getElementById('eventDescText').innerText = 'موعد مخصص: ' + formattedCustomDate;
         tick();
       }
     });

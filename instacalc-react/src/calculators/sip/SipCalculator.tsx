@@ -88,6 +88,16 @@ export default function SipCalculator({ seo }: { seo: SeoRecord }) {
       prefix,
       chips: isEs
         ? [100, 300, 500, 1000, 2000].map((v) => ({ label: `${v} €`, value: v }))
+        : seo.locale === "ja"
+        ? [1000, 5000, 10000, 25000, 50000].map((v) => ({
+            label: v >= 10000 ? `${v / 10000}万円` : `${v / 1000}千円`,
+            value: v,
+          }))
+        : seo.locale === "ru"
+        ? [1000, 5000, 10000, 25000, 50000].map((v) => ({
+            label: `${v / 1000} тыс. ₽`,
+            value: v,
+          }))
         : [1000, 5000, 10000, 25000, 50000].map((v) => ({ label: `${prefix}${v / 1000}K`, value: v })),
     },
     {

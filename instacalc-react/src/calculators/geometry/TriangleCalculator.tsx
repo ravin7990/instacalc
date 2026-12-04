@@ -11,6 +11,7 @@ import { CalculatorHero } from "@/components/layout/CalculatorHero";
 import { CalculatorShell } from "@/components/calculator/CalculatorShell";
 import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
+import { formatDecimal } from "@/lib/currency";
 import {
   obtuseTriangleHCW,
   scaleneTriangleHCW,
@@ -581,6 +582,8 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
   ];
 
   // Key-value results table with fixed row stability across all input states
+  const fd = (n: number, d: number) => formatDecimal(seo.locale, n, d);
+
   const rows = useMemo(() => {
     const uStr = ` ${unit}`;
     const sqStr = ` ${unit}²`;
@@ -588,21 +591,21 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "right") {
       const isValid = rightSolved && rightSolved.valid;
       return [
-        { key: t.results.sideA, value: isValid ? `${rightSolved.a.toFixed(3)}${uStr}` : (rightInputs.a ? `${rightInputs.a}${uStr}` : "—") },
-        { key: t.results.sideB, value: isValid ? `${rightSolved.b.toFixed(3)}${uStr}` : (rightInputs.b ? `${rightInputs.b}${uStr}` : "—") },
-        { key: t.results.hypotenuse, value: isValid ? `${rightSolved.c.toFixed(3)}${uStr}` : (rightInputs.c ? `${rightInputs.c}${uStr}` : "—") },
-        { key: t.results.angleX, value: "90.00°" },
-        { key: t.results.angleY, value: isValid ? `${rightSolved.angleY.toFixed(2)}°` : (rightInputs.angleY ? `${rightInputs.angleY}°` : "—") },
-        { key: t.results.angleZ, value: isValid ? `${rightSolved.angleZ.toFixed(2)}°` : (rightInputs.angleZ ? `${rightInputs.angleZ}°` : "—") },
-        { key: t.results.area, value: isValid ? `${rightSolved.area.toFixed(3)}${sqStr}` : "—" },
-        { key: t.results.perimeter, value: isValid ? `${rightSolved.perimeter.toFixed(3)}${uStr}` : "—" },
+        { key: t.results.sideA, value: isValid ? `${fd(rightSolved.a, 3)}${uStr}` : (rightInputs.a ? `${rightInputs.a}${uStr}` : "—") },
+        { key: t.results.sideB, value: isValid ? `${fd(rightSolved.b, 3)}${uStr}` : (rightInputs.b ? `${rightInputs.b}${uStr}` : "—") },
+        { key: t.results.hypotenuse, value: isValid ? `${fd(rightSolved.c, 3)}${uStr}` : (rightInputs.c ? `${rightInputs.c}${uStr}` : "—") },
+        { key: t.results.angleX, value: `${fd(90, 2)}°` },
+        { key: t.results.angleY, value: isValid ? `${fd(rightSolved.angleY, 2)}°` : (rightInputs.angleY ? `${rightInputs.angleY}°` : "—") },
+        { key: t.results.angleZ, value: isValid ? `${fd(rightSolved.angleZ, 2)}°` : (rightInputs.angleZ ? `${rightInputs.angleZ}°` : "—") },
+        { key: t.results.area, value: isValid ? `${fd(rightSolved.area, 3)}${sqStr}` : "—" },
+        { key: t.results.perimeter, value: isValid ? `${fd(rightSolved.perimeter, 3)}${uStr}` : "—" },
         {
           key: `${t.results.trigRatios} (Y)`,
-          value: isValid ? `sin=${rightSolved.sinY.toFixed(3)} cos=${rightSolved.cosY.toFixed(3)} tan=${rightSolved.tanY.toFixed(3)}` : "—",
+          value: isValid ? `sin=${fd(rightSolved.sinY, 3)} cos=${fd(rightSolved.cosY, 3)} tan=${fd(rightSolved.tanY, 3)}` : "—",
         },
         {
           key: `${t.results.trigRatios} (Z)`,
-          value: isValid ? `sin=${rightSolved.sinZ.toFixed(3)} cos=${rightSolved.cosZ.toFixed(3)} tan=${rightSolved.tanZ.toFixed(3)}` : "—",
+          value: isValid ? `sin=${fd(rightSolved.sinZ, 3)} cos=${fd(rightSolved.cosZ, 3)} tan=${fd(rightSolved.tanZ, 3)}` : "—",
         },
         {
           key: t.results.classification,
@@ -615,14 +618,14 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "isosceles") {
       const isValid = isoSolved && isoSolved.valid;
       return [
-        { key: t.results.centralHeight, value: isValid ? `${isoSolved.h.toFixed(3)}${uStr}` : (isoInputs.h ? `${isoInputs.h}${uStr}` : "—") },
-        { key: t.results.baseLength, value: isValid ? `${isoSolved.c.toFixed(3)}${uStr}` : (isoInputs.c ? `${isoInputs.c}${uStr}` : "—") },
-        { key: t.results.equalLegs, value: isValid ? `${isoSolved.sideA.toFixed(3)}${uStr}` : (isoInputs.a ? `${isoInputs.a}${uStr}` : "—") },
-        { key: t.results.angleA, value: isValid ? `${isoSolved.angleA.toFixed(2)}°` : (isoInputs.angleA ? `${isoInputs.angleA}°` : "—") },
-        { key: t.results.baseAngles, value: isValid ? `${isoSolved.angleB.toFixed(2)}°` : (isoInputs.angleB ? `${isoInputs.angleB}°` : "—") },
-        { key: t.results.area, value: isValid ? `${isoSolved.area.toFixed(3)}${sqStr}` : "—" },
-        { key: t.results.perimeter, value: isValid ? `${isoSolved.perimeter.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.altitudeBaseRatio, value: isValid ? (isoSolved.h / isoSolved.c).toFixed(3) : "—" },
+        { key: t.results.centralHeight, value: isValid ? `${fd(isoSolved.h, 3)}${uStr}` : (isoInputs.h ? `${isoInputs.h}${uStr}` : "—") },
+        { key: t.results.baseLength, value: isValid ? `${fd(isoSolved.c, 3)}${uStr}` : (isoInputs.c ? `${isoInputs.c}${uStr}` : "—") },
+        { key: t.results.equalLegs, value: isValid ? `${fd(isoSolved.sideA, 3)}${uStr}` : (isoInputs.a ? `${isoInputs.a}${uStr}` : "—") },
+        { key: t.results.angleA, value: isValid ? `${fd(isoSolved.angleA, 2)}°` : (isoInputs.angleA ? `${isoInputs.angleA}°` : "—") },
+        { key: t.results.baseAngles, value: isValid ? `${fd(isoSolved.angleB, 2)}°` : (isoInputs.angleB ? `${isoInputs.angleB}°` : "—") },
+        { key: t.results.area, value: isValid ? `${fd(isoSolved.area, 3)}${sqStr}` : "—" },
+        { key: t.results.perimeter, value: isValid ? `${fd(isoSolved.perimeter, 3)}${uStr}` : "—" },
+        { key: t.results.altitudeBaseRatio, value: isValid ? fd(isoSolved.h / isoSolved.c, 3) : "—" },
         {
           key: t.results.classification,
           value: isValid ? t.classifications.isosceles : (translateError(isoSolved?.error, seo.locale) || t.results.enter2Values),
@@ -634,17 +637,17 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "obtuse") {
       const isValid = obtuseSolved && obtuseSolved.valid;
       return [
-        { key: t.results.angleC, value: isValid ? `${obtuseSolved.angleC.toFixed(2)}°` : "—" },
-        { key: t.results.angleA, value: isValid ? `${obtuseSolved.angleA.toFixed(2)}°` : "—" },
-        { key: t.results.angleB, value: isValid ? `${obtuseSolved.angleB.toFixed(2)}°` : "—" },
-        { key: `${t.results.sideA} (a)`, value: isValid ? `${obtuseSolved.sideA.toFixed(3)}${uStr}` : "—" },
-        { key: `${t.results.sideB} (b)`, value: isValid ? `${obtuseSolved.sideB.toFixed(3)}${uStr}` : "—" },
-        { key: `${t.results.sideC} (c)`, value: isValid ? `${obtuseSolved.sideC.toFixed(3)}${uStr}` : (obtuseInputs.c ? `${obtuseInputs.c}${uStr}` : "—") },
-        { key: t.results.area, value: isValid ? `${obtuseSolved.area.toFixed(3)}${sqStr}` : "—" },
-        { key: t.results.perimeter, value: isValid ? `${obtuseSolved.perimeter.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.semiPerimeter, value: isValid ? `${obtuseSolved.semiPerimeter.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.inradius, value: isValid ? `${obtuseSolved.inradius.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.circumradius, value: isValid ? `${obtuseSolved.circumradius.toFixed(3)}${uStr}` : "—" },
+        { key: t.results.angleC, value: isValid ? `${fd(obtuseSolved.angleC, 2)}°` : "—" },
+        { key: t.results.angleA, value: isValid ? `${fd(obtuseSolved.angleA, 2)}°` : "—" },
+        { key: t.results.angleB, value: isValid ? `${fd(obtuseSolved.angleB, 2)}°` : "—" },
+        { key: `${t.results.sideA} (a)`, value: isValid ? `${fd(obtuseSolved.sideA, 3)}${uStr}` : "—" },
+        { key: `${t.results.sideB} (b)`, value: isValid ? `${fd(obtuseSolved.sideB, 3)}${uStr}` : "—" },
+        { key: `${t.results.sideC} (c)`, value: isValid ? `${fd(obtuseSolved.sideC, 3)}${uStr}` : (obtuseInputs.c ? `${obtuseInputs.c}${uStr}` : "—") },
+        { key: t.results.area, value: isValid ? `${fd(obtuseSolved.area, 3)}${sqStr}` : "—" },
+        { key: t.results.perimeter, value: isValid ? `${fd(obtuseSolved.perimeter, 3)}${uStr}` : "—" },
+        { key: t.results.semiPerimeter, value: isValid ? `${fd(obtuseSolved.semiPerimeter, 3)}${uStr}` : "—" },
+        { key: t.results.inradius, value: isValid ? `${fd(obtuseSolved.inradius, 3)}${uStr}` : "—" },
+        { key: t.results.circumradius, value: isValid ? `${fd(obtuseSolved.circumradius, 3)}${uStr}` : "—" },
         {
           key: t.results.classification,
           value: isValid
@@ -657,17 +660,17 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "scalene") {
       const isValid = scaleneSolved && scaleneSolved.valid;
       return [
-        { key: t.results.angleA, value: isValid ? `${scaleneSolved.angleA.toFixed(2)}°` : "—" },
-        { key: `${t.results.angleB} (b°)`, value: isValid ? `${scaleneSolved.angleB.toFixed(2)}°` : "—" },
-        { key: `${t.results.angleC} (c°)`, value: isValid ? `${scaleneSolved.angleC.toFixed(2)}°` : "—" },
-        { key: `${t.results.sideA} (a)`, value: isValid ? `${scaleneSolved.sideA.toFixed(3)}${uStr}` : "—" },
-        { key: `${t.results.sideB} (b)`, value: isValid ? `${scaleneSolved.sideB.toFixed(3)}${uStr}` : "—" },
-        { key: `${t.results.sideC} (c)`, value: isValid ? `${scaleneSolved.sideC.toFixed(3)}${uStr}` : (scaleneInputs.c ? `${scaleneInputs.c}${uStr}` : "—") },
-        { key: t.results.area, value: isValid ? `${scaleneSolved.area.toFixed(3)}${sqStr}` : "—" },
-        { key: t.results.perimeter, value: isValid ? `${scaleneSolved.perimeter.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.semiPerimeter, value: isValid ? `${scaleneSolved.semiPerimeter.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.inradius, value: isValid ? `${scaleneSolved.inradius.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.circumradius, value: isValid ? `${scaleneSolved.circumradius.toFixed(3)}${uStr}` : "—" },
+        { key: t.results.angleA, value: isValid ? `${fd(scaleneSolved.angleA, 2)}°` : "—" },
+        { key: `${t.results.angleB} (b°)`, value: isValid ? `${fd(scaleneSolved.angleB, 2)}°` : "—" },
+        { key: `${t.results.angleC} (c°)`, value: isValid ? `${fd(scaleneSolved.angleC, 2)}°` : "—" },
+        { key: `${t.results.sideA} (a)`, value: isValid ? `${fd(scaleneSolved.sideA, 3)}${uStr}` : "—" },
+        { key: `${t.results.sideB} (b)`, value: isValid ? `${fd(scaleneSolved.sideB, 3)}${uStr}` : "—" },
+        { key: `${t.results.sideC} (c)`, value: isValid ? `${fd(scaleneSolved.sideC, 3)}${uStr}` : (scaleneInputs.c ? `${scaleneInputs.c}${uStr}` : "—") },
+        { key: t.results.area, value: isValid ? `${fd(scaleneSolved.area, 3)}${sqStr}` : "—" },
+        { key: t.results.perimeter, value: isValid ? `${fd(scaleneSolved.perimeter, 3)}${uStr}` : "—" },
+        { key: t.results.semiPerimeter, value: isValid ? `${fd(scaleneSolved.semiPerimeter, 3)}${uStr}` : "—" },
+        { key: t.results.inradius, value: isValid ? `${fd(scaleneSolved.inradius, 3)}${uStr}` : "—" },
+        { key: t.results.circumradius, value: isValid ? `${fd(scaleneSolved.circumradius, 3)}${uStr}` : "—" },
         {
           key: t.results.classification,
           value: isValid
@@ -680,14 +683,14 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "any3") {
       const isValid = any3Solved && any3Solved.valid;
       return [
-        { key: t.results.sideA, value: isValid ? `${any3Solved.a.toFixed(3)}${uStr}` : (any3Inputs.a ? `${any3Inputs.a}${uStr}` : "—") },
-        { key: t.results.sideB, value: isValid ? `${any3Solved.b.toFixed(3)}${uStr}` : (any3Inputs.b ? `${any3Inputs.b}${uStr}` : "—") },
-        { key: t.results.sideC, value: isValid ? `${any3Solved.c.toFixed(3)}${uStr}` : (any3Inputs.c ? `${any3Inputs.c}${uStr}` : "—") },
-        { key: t.results.angleA, value: isValid ? `${any3Solved.angleA.toFixed(2)}°` : "—" },
-        { key: t.results.angleB, value: isValid ? `${any3Solved.angleB.toFixed(2)}°` : "—" },
-        { key: t.results.angleC, value: isValid ? `${any3Solved.angleC.toFixed(2)}°` : (any3Inputs.angleC ? `${any3Inputs.angleC}°` : "—") },
-        { key: t.results.area, value: isValid ? `${any3Solved.area.toFixed(3)}${sqStr}` : "—" },
-        { key: t.results.perimeter, value: isValid ? `${any3Solved.perimeter.toFixed(3)}${uStr}` : "—" },
+        { key: t.results.sideA, value: isValid ? `${fd(any3Solved.a, 3)}${uStr}` : (any3Inputs.a ? `${any3Inputs.a}${uStr}` : "—") },
+        { key: t.results.sideB, value: isValid ? `${fd(any3Solved.b, 3)}${uStr}` : (any3Inputs.b ? `${any3Inputs.b}${uStr}` : "—") },
+        { key: t.results.sideC, value: isValid ? `${fd(any3Solved.c, 3)}${uStr}` : (any3Inputs.c ? `${any3Inputs.c}${uStr}` : "—") },
+        { key: t.results.angleA, value: isValid ? `${fd(any3Solved.angleA, 2)}°` : "—" },
+        { key: t.results.angleB, value: isValid ? `${fd(any3Solved.angleB, 2)}°` : "—" },
+        { key: t.results.angleC, value: isValid ? `${fd(any3Solved.angleC, 2)}°` : (any3Inputs.angleC ? `${any3Inputs.angleC}°` : "—") },
+        { key: t.results.area, value: isValid ? `${fd(any3Solved.area, 3)}${sqStr}` : "—" },
+        { key: t.results.perimeter, value: isValid ? `${fd(any3Solved.perimeter, 3)}${uStr}` : "—" },
         {
           key: t.results.classification,
           value: isValid
@@ -704,14 +707,14 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "trapezoid") {
       const isValid = trapSolved && trapSolved.valid;
       return [
-        { key: t.results.slantEdge, value: isValid ? `${trapSolved.slant.toFixed(3)}${uStr}` : "—" },
-        { key: t.results.taperAngle, value: isValid ? `${trapSolved.taperAngle.toFixed(2)}°` : "—" },
-        { key: t.results.centralHeight, value: isValid ? `${trapSolved.h.toFixed(3)}${uStr}` : (trapInputs.h ? `${trapInputs.h}${uStr}` : "—") },
-        { key: t.results.topBase, value: isValid ? `${trapSolved.cTop.toFixed(3)}${uStr}` : (trapInputs.w ? `${trapInputs.w}${uStr}` : "—") },
-        { key: t.results.botBase, value: isValid ? `${trapSolved.cBot.toFixed(3)}${uStr}` : (trapInputs.c ? `${trapInputs.c}${uStr}` : "—") },
-        { key: t.results.baseDiff, value: isValid ? `${Math.abs(trapSolved.cBot - trapSolved.cTop).toFixed(3)}${uStr}` : "—" },
-        { key: t.results.area, value: isValid ? `${trapSolved.area.toFixed(3)}${sqStr}` : "—" },
-        { key: t.results.perimeter, value: isValid ? `${trapSolved.perimeter.toFixed(3)}${uStr}` : "—" },
+        { key: t.results.slantEdge, value: isValid ? `${fd(trapSolved.slant, 3)}${uStr}` : "—" },
+        { key: t.results.taperAngle, value: isValid ? `${fd(trapSolved.taperAngle, 2)}°` : "—" },
+        { key: t.results.centralHeight, value: isValid ? `${fd(trapSolved.h, 3)}${uStr}` : (trapInputs.h ? `${trapInputs.h}${uStr}` : "—") },
+        { key: t.results.topBase, value: isValid ? `${fd(trapSolved.cTop, 3)}${uStr}` : (trapInputs.w ? `${trapInputs.w}${uStr}` : "—") },
+        { key: t.results.botBase, value: isValid ? `${fd(trapSolved.cBot, 3)}${uStr}` : (trapInputs.c ? `${trapInputs.c}${uStr}` : "—") },
+        { key: t.results.baseDiff, value: isValid ? `${fd(Math.abs(trapSolved.cBot - trapSolved.cTop), 3)}${uStr}` : "—" },
+        { key: t.results.area, value: isValid ? `${fd(trapSolved.area, 3)}${sqStr}` : "—" },
+        { key: t.results.perimeter, value: isValid ? `${fd(trapSolved.perimeter, 3)}${uStr}` : "—" },
         {
           key: t.results.classification,
           value: isValid
@@ -729,32 +732,32 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "right" && rightSolved && rightSolved.valid) {
       return {
         label: `${t.summaries.right} (${unit})`,
-        value: `${rightSolved.c.toFixed(3)} ${unit}  •  ${rightSolved.area.toFixed(2)} ${unit}²`,
+        value: `${fd(rightSolved.c, 3)} ${unit}  •  ${fd(rightSolved.area, 2)} ${unit}²`,
       };
     }
     if (mode === "isosceles" && isoSolved && isoSolved.valid) {
       return {
         label: `${t.summaries.isosceles} (${unit})`,
-        value: `${isoSolved.sideA.toFixed(2)} ${unit}  •  ${isoSolved.area.toFixed(2)} ${unit}²`,
+        value: `${fd(isoSolved.sideA, 2)} ${unit}  •  ${fd(isoSolved.area, 2)} ${unit}²`,
       };
     }
     if (mode === "obtuse" && obtuseSolved && obtuseSolved.valid) {
       return {
         label: `${t.summaries.obtuse} (${unit})`,
-        value: `${obtuseSolved.angleC.toFixed(2)}°  •  ${obtuseSolved.area.toFixed(2)} ${unit}²`,
+        value: `${fd(obtuseSolved.angleC, 2)}°  •  ${fd(obtuseSolved.area, 2)} ${unit}²`,
       };
     }
     if (mode === "scalene" && scaleneSolved && scaleneSolved.valid) {
       return {
         label: `${t.summaries.scalene} (${unit})`,
-        value: `${scaleneSolved.area.toFixed(2)} ${unit}²  •  a=${scaleneSolved.angleA.toFixed(1)}°`,
+        value: `${fd(scaleneSolved.area, 2)} ${unit}²  •  a=${fd(scaleneSolved.angleA, 1)}°`,
       };
     }
     if (mode === "any3") {
       if (any3Solved && any3Solved.valid) {
         return {
           label: `${t.summaries.any3} (${unit})`,
-          value: `${any3Solved.area.toFixed(2)} ${unit}²  •  P=${any3Solved.perimeter.toFixed(2)} ${unit}`,
+          value: `${fd(any3Solved.area, 2)} ${unit}²  •  P=${fd(any3Solved.perimeter, 2)} ${unit}`,
         };
       }
       return {
@@ -765,7 +768,7 @@ export default function TriangleCalculator({ seo }: { seo: SeoRecord }) {
     if (mode === "trapezoid" && trapSolved && trapSolved.valid) {
       return {
         label: `${t.summaries.trapezoid} (${unit})`,
-        value: `${trapSolved.slant.toFixed(3)} ${unit}  •  ${trapSolved.area.toFixed(2)} ${unit}²`,
+        value: `${fd(trapSolved.slant, 3)} ${unit}  •  ${fd(trapSolved.area, 2)} ${unit}²`,
       };
     }
     return { label: t.summaries.result, value: "0" };

@@ -63,6 +63,11 @@ export default createCalculatorPage((locale: Locale) => {
               label: v >= 1_000_000 ? `${v / 1_000_000} млн ₽` : `${v / 1000} тыс. ₽`,
               value: v,
             }))
+          : locale === "ja"
+          ? [100_000, 300_000, 500_000, 1_000_000, 3_000_000].map((v) => ({
+              label: `${v / 10_000}万円`,
+              value: v,
+            }))
           : [50_000, 100_000, 200_000, 500_000, 1_000_000].map((v) => ({
               label: `${p}${v / 100_000}L`,
               value: v,

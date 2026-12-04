@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { GeoCopy } from "@/i18n/geometry-labels";
 import type { Locale } from "@/config/site";
+import { formatDecimal, formatFlexibleNumber } from "@/lib/currency";
 
 export interface GeometryDiagramProps {
   shape: "rectangle" | "square" | "right" | "cuboid" | "polygon";
@@ -18,14 +19,14 @@ export interface GeometryDiagramProps {
   locale?: Locale;
 }
 
-const formatNum = (n: number | undefined): string => {
-  if (n === undefined || isNaN(n)) return "0";
-  if (Number.isInteger(n)) return n.toString();
-  return Number(n.toFixed(3)).toString();
-};
-
 export function GeometryDiagram({ shape, values, result, right, labels, locale }: GeometryDiagramProps) {
-  const isEs = locale === "es";
+  const loc: Locale = locale ?? "en";
+  const isEs = loc === "es";
+  const formatNum = (n: number | undefined): string => {
+    if (n === undefined || isNaN(n)) return "0";
+    return formatFlexibleNumber(loc, n, 3);
+  };
+  const fd = (n: number, d: number): string => formatDecimal(loc, n, d);
   const vbW = 500;
   const vbH = 300;
 
@@ -123,7 +124,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
           <SvgBadge
             x={Math.max(xBL + 85, xBR - arcARad - 32)}
             y={yBR - 16}
-            text={`∠A: ${angleA.toFixed(1)}°`}
+            text={`∠A: ${fd(angleA, 1)}°`}
             color={colAngle}
           />
 
@@ -139,7 +140,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
           <SvgBadge
             x={xTL + arcBRad + 38}
             y={Math.min(yBL - 24, yTL + arcBRad + 14)}
-            text={`∠B: ${angleB.toFixed(1)}°`}
+            text={`∠B: ${fd(angleB, 1)}°`}
             color={colAngle}
           />
 
@@ -282,7 +283,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
           <SvgBadge
             x={Math.min(xBR - 50, xBL + arcR + 36)}
             y={yBL - 18}
-            text={`θ: ${theta1.toFixed(1)}°`}
+            text={`θ: ${fd(theta1, 1)}°`}
             color={colAngle}
           />
 
@@ -462,7 +463,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
             x={(bBL.x + fTR.x) / 2}
             y={(bBL.y + fTR.y) / 2 - 22}
             text={`Space Diag = ${formatNum(dSpace)}`}
-            subText={`(θ: ${elevAngle.toFixed(1)}°)`}
+            subText={`(θ: ${fd(elevAngle, 1)}°)`}
             color={colC}
           />
 
@@ -552,7 +553,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
         <SvgBadge
           x={pStart.x - 44}
           y={pStart.y - 16}
-          text={`θ: ${intAngle.toFixed(1)}°`}
+          text={`θ: ${fd(intAngle, 1)}°`}
           color={colAngle}
         />
 
@@ -582,7 +583,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
         ))}
       </>
     );
-  }, [shape, values, result, right, colA, colB, colC, colAngle, colShape]);
+  }, [shape, values, result, right, colA, colB, colC, colAngle, colShape, loc]);
 
   // Dynamic legend metrics based on current shape
   const legendItems = useMemo(() => {
@@ -596,7 +597,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
         { label: isEs ? "Cateto A" : "Side A", val: formatNum(aVal), color: colA },
         { label: isEs ? "Cateto B" : "Side B", val: formatNum(bVal), color: colB },
         { label: isEs ? "Hipotenusa C" : "Side C", val: formatNum(cVal), color: colC },
-        { label: isEs ? "Ángulos" : "Angles", val: `90° | ${angleA.toFixed(1)}° | ${angleB.toFixed(1)}°`, color: colAngle },
+        { label: isEs ? "Ángulos" : "Angles", val: `90° | ${fd(angleA, 1)}° | ${fd(angleB, 1)}°`, color: colAngle },
       ];
     }
     if (shape === "rectangle") {
@@ -608,7 +609,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
         { label: isEs ? "Largo (A)" : "Side A (L)", val: formatNum(aVal), color: colA },
         { label: isEs ? "Ancho (B)" : "Side B (W)", val: formatNum(bVal), color: colB },
         { label: "Diagonal (d)", val: formatNum(dVal), color: colC },
-        { label: isEs ? "Ángulo (θ)" : "Angle (θ)", val: `${theta.toFixed(1)}° (90°${isEs ? " esquina" : " corner"})`, color: colAngle },
+        { label: isEs ? "Ángulo (θ)" : "Angle (θ)", val: `${fd(theta, 1)}° (90°${isEs ? " esquina" : " corner"})`, color: colAngle },
       ];
     }
     if (shape === "square") {
@@ -618,7 +619,7 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
         { label: isEs ? "Lados (A=B)" : "Sides (A=B)", val: formatNum(aVal), color: colA },
         { label: "Diagonal (d)", val: formatNum(dVal), color: colC },
         { label: isEs ? "Esquinas" : "Corners", val: "90°", color: colAngle },
-        { label: isEs ? "Áng. diagonal" : "Diag Angle", val: "45.0°", color: colAngle },
+        { label: isEs ? "Áng. diagonal" : "Diag Angle", val: `${fd(45, 1)}°`, color: colAngle },
       ];
     }
     if (shape === "cuboid") {
@@ -641,9 +642,9 @@ export function GeometryDiagram({ shape, values, result, right, labels, locale }
       { label: isEs ? "Lado (s)" : "Side (s)", val: formatNum(bVal), color: colA },
       { label: "Diagonal", val: formatNum(result.diagonal), color: colC },
       { label: isEs ? "Lados (n)" : "Sides (n)", val: `${n}`, color: colShape },
-      { label: isEs ? "Áng. interior" : "Int Angle", val: `${intAngle.toFixed(1)}°`, color: colAngle },
+      { label: isEs ? "Áng. interior" : "Int Angle", val: `${fd(intAngle, 1)}°`, color: colAngle },
     ];
-  }, [shape, values, result, right, colA, colB, colC, colAngle, colShape, isEs]);
+  }, [shape, values, result, right, colA, colB, colC, colAngle, colShape, isEs, loc]);
 
   const shapeTitle =
     shape === "right"

@@ -8,6 +8,10 @@ import {
   formatCurrency,
   formatCompact,
   formatWithUnits,
+  formatNumber,
+  formatDecimal,
+  formatFlexibleNumber,
+  formatDate,
   money,
   isCurrencySymbol,
   hasCurrencySymbol,
@@ -267,6 +271,50 @@ describe("Global Currency Selection & Formatting", () => {
       expect(replaceCurrencySymbol("50 тыс. ₽", "₹")).toBe("₹50 тыс.");
       expect(replaceCurrencySymbol("1000万円", "₹")).toBe("₹1000万");
       expect(replaceCurrencySymbol("10K €", "AED")).toBe("AED 10K");
+    });
+
+    it("preserves native regional chip labels when currency matches default", () => {
+      expect(replaceCurrencySymbol("5K €", "€")).toBe("5K €");
+      expect(replaceCurrencySymbol("50 тыс. ₽", "₽")).toBe("50 тыс. ₽");
+      expect(replaceCurrencySymbol("5万円", "¥")).toBe("5万円");
+      expect(replaceCurrencySymbol("500만원", "₩")).toBe("500만원");
+      expect(replaceCurrencySymbol("20만원(한도)", "₩")).toBe("20만원(한도)");
+      expect(replaceCurrencySymbol("₹50K", "₹")).toBe("₹50K");
+    });
+  });
+
+  describe("Locale-aware decimal, number, and date formatting", () => {
+    it("formats decimals and flexible numbers per locale", () => {
+      expect(formatDecimal("es", 12.34, 2)).toBe("12,34");
+      expect(formatDecimal("ru", 12.34, 2)).toBe("12,34");
+      expect(formatDecimal("us", 12.34, 2)).toBe("12.34");
+      expect(formatFlexibleNumber("en", 100_000, 4)).toBe("1,00,000");
+      expect(formatFlexibleNumber("es", 7.5, 4)).toBe("7,5");
+      expect(formatFlexibleNumber("ar", 1234.5, 4)).toBe("1,234.5");
+    });
+
+    it("keeps formatNumber bound to page locale regardless of active currency", () => {
+      setActiveCurrencyCode("USD");
+      expect(formatNumber("en", 100_000)).toBe("1,00,000");
+      expect(formatNumber("es", 12_345)).toBe("12.345");
+      setActiveCurrencyCode("EUR");
+      expect(formatNumber("ja", 123_456)).toBe("123,456");
+    });
+
+    it("preserves regional formatLocale for es EUR and ar SAR", () => {
+      expect(getEffectiveCurrency("es", "EUR").formatLocale).toBe("es-ES");
+      expect(getEffectiveCurrency("ar", "SAR").formatLocale).toBe("ar-SA-u-nu-latn");
+      expect(getEffectiveCurrency("ar", "SAR").symbol).toBe("ر.س");
+    });
+
+    it("formats RUB and ES compact units with locale-correct decimals", () => {
+      expect(formatCompact("ru", 1_230_000, "RUB")).toBe("1,2 млн ₽");
+      expect(formatWithUnits("ru", 1_230_000, "RUB")).toBe("1,23 млн ₽");
+      expect(formatCompact("es", 1_200_000, "EUR")).toBe("1,2 M €");
+    });
+
+    it("formats Arabic dates with Western digits", () => {
+      expect(formatDate("ar", new Date("2026-12-04T00:00:00"), "long")).toBe("4 ديسمبر 2026");
     });
   });
 });

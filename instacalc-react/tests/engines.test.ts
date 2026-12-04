@@ -3,6 +3,7 @@ import { calculateEmi, annualEmi } from "@/engines/emi";
 import { calculateFd, calculateRd, applyTaxOnInterest } from "@/engines/deposits";
 import { calculateCompound, calculateSimple } from "@/engines/interest";
 import { calculateTax } from "@/engines/tax";
+import { parseConversion, formatResult } from "@/engines/units";
 
 describe("calculateEmi", () => {
   it("matches the closed-form EMI formula", () => {
@@ -144,5 +145,17 @@ describe("tax", () => {
     const inclusive = calculateTax({ amount: 1180, ratePercent: 5, inclusive: true });
     const exclusive = calculateTax({ amount: inclusive.baseAmount, ratePercent: 5, inclusive: false });
     expect(exclusive.totalAmount).toBeCloseTo(1180, 1);
+  });
+});
+
+describe("unit conversion parsing & formatting", () => {
+  it("parses European comma decimals and US thousands commas correctly", () => {
+    expect(parseConversion("1,5 km to mile")).toEqual({ value: 1.5, from: "km", to: "mile" });
+    expect(parseConversion("1,000 m to km")).toEqual({ value: 1000, from: "m", to: "km" });
+  });
+
+  it("formats conversion output per locale", () => {
+    expect(formatResult(12345.6, "es")).toBe("12.345,6");
+    expect(formatResult(100000, "en")).toBe("1,00,000");
   });
 });

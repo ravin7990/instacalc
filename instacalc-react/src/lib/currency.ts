@@ -50,8 +50,12 @@ const CONFIG: Record<Locale, { locale: string; currency: string; symbol: string 
   ko: { locale: "ko-KR", currency: "KRW", symbol: "₩" },
   es: { locale: "es-ES", currency: "EUR", symbol: "€" },
   // The Arabic edition targets the Gulf, so the riyal is the sensible default.
-  ar: { locale: "ar-SA", currency: "SAR", symbol: "ر.س" },
+  ar: { locale: "ar-SA-u-nu-latn", currency: "SAR", symbol: "ر.س" },
 };
+
+export function getLocaleTag(locale: Locale): string {
+  return CONFIG[locale]?.locale ?? "en-IN";
+}
 
 /**
  * Maps ISO 3166-1 alpha-2 country codes to national currency codes.
@@ -476,12 +480,20 @@ export function subscribeCurrencyChange(callback: (code: string) => void): () =>
 
 export function getEffectiveCurrency(locale: Locale, explicitCode?: string): CurrencyInfo {
   const code = (explicitCode ?? getActiveCurrencyCode())?.toUpperCase();
+  const regional = locale ? CONFIG[locale] : undefined;
   if (code && code !== "AUTO" && CURRENCY_MAP.has(code)) {
+    if (regional && code === regional.currency) {
+      return {
+        code: regional.currency,
+        symbol: regional.symbol,
+        name: regional.currency,
+        formatLocale: regional.locale,
+      };
+    }
     return CURRENCY_MAP.get(code)!;
   }
-  // For regional language sections (es, ja, ko, ru, us), preserve their native currency by default under AUTO
+  // For regional language sections (es, ja, ko, ru, us, ar), preserve their native currency by default under AUTO
   if (locale && locale !== "en") {
-    const regional = CONFIG[locale];
     if (regional) {
       return {
         code: regional.currency,
@@ -510,6 +522,7 @@ export function getEffectiveCurrency(locale: Locale, explicitCode?: string): Cur
 
 const formattersCache = new Map<string, Intl.NumberFormat>();
 const numberFormattersCache = new Map<string, Intl.NumberFormat>();
+const decimalFormattersCache = new Map<string, Intl.NumberFormat>();
 
 function getCurrencyFormatter(cur: CurrencyInfo): Intl.NumberFormat {
   const key = `${cur.formatLocale}_${cur.code}`;
@@ -535,6 +548,46 @@ function getNumberFormatter(formatLocale: string): Intl.NumberFormat {
   return f;
 }
 
+function getDecimalFormatter(
+  formatLocale: string,
+  minDigits: number,
+  maxDigits: number,
+  useGrouping: boolean,
+): Intl.NumberFormat {
+  const key = `${formatLocale}_${minDigits}_${maxDigits}_${useGrouping ? 1 : 0}`;
+  let f = decimalFormattersCache.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(formatLocale, {
+      minimumFractionDigits: minDigits,
+      maximumFractionDigits: maxDigits,
+      useGrouping,
+    });
+    decimalFormattersCache.set(key, f);
+  }
+  return f;
+}
+
+export function formatDecimal(
+  locale: Locale,
+  value: number,
+  digits = 2,
+  opts?: { minDigits?: number; useGrouping?: boolean },
+): string {
+  if (!Number.isFinite(value)) return "—";
+  const minDigits = opts?.minDigits ?? digits;
+  const useGrouping = opts?.useGrouping ?? true;
+  return getDecimalFormatter(getLocaleTag(locale), minDigits, digits, useGrouping).format(value);
+}
+
+export function formatFlexibleNumber(
+  locale: Locale,
+  value: number,
+  maxFractionDigits = 4,
+): string {
+  if (!Number.isFinite(value)) return "—";
+  return getDecimalFormatter(getLocaleTag(locale), 0, maxFractionDigits, true).format(value);
+}
+
 export function symbol(locale: Locale, explicitCode?: string): string {
   return getEffectiveCurrency(locale, explicitCode).symbol;
 }
@@ -547,8 +600,7 @@ export function formatCurrency(locale: Locale, value: number, explicitCode?: str
 
 export function formatNumber(locale: Locale, value: number): string {
   if (!Number.isFinite(value)) return "—";
-  const cur = getEffectiveCurrency(locale);
-  return getNumberFormatter(cur.formatLocale).format(Math.round(value));
+  return getNumberFormatter(getLocaleTag(locale)).format(Math.round(value));
 }
 
 /**
@@ -577,9 +629,20 @@ export function formatCompact(locale: Locale, value: number, explicitCode?: stri
       if (abs >= 1e4) return `${sign}${s}${Math.round(abs / 1e4)}만`;
       break;
     case "RUB":
-      if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(1)} млрд ₽`;
-      if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(1)} млн ₽`;
-      if (abs >= 1e3) return `${sign}${Math.round(abs / 1e3)} тыс. ₽`;
+      if (abs >= 1e9) return `${sign}${formatDecimal("ru", abs / 1e9, 1)} млрд ₽`;
+      if (abs >= 1e6) return `${sign}${formatDecimal("ru", abs / 1e6, 1)} млн ₽`;
+      if (abs >= 1e3) return `${sign}${getNumberFormatter("ru-RU").format(Math.round(abs / 1e3))} тыс. ₽`;
+      break;
+    case "EUR":
+      if (locale === "es") {
+        if (abs >= 1e9) return `${sign}${formatDecimal("es", abs / 1e9, 1)} MM €`;
+        if (abs >= 1e6) return `${sign}${formatDecimal("es", abs / 1e6, 1)} M €`;
+        if (abs >= 1e3) return `${sign}${formatDecimal("es", abs / 1e3, 1)} mil €`;
+        return `${sign}${getNumberFormatter("es-ES").format(Math.round(abs))} €`;
+      }
+      if (abs >= 1e9) return `${sign}${s}${(abs / 1e9).toFixed(1)}B`;
+      if (abs >= 1e6) return `${sign}${s}${(abs / 1e6).toFixed(1)}M`;
+      if (abs >= 1e3) return `${sign}${s}${(abs / 1e3).toFixed(1)}K`;
       break;
     case "INR":
       if (abs >= 1e7) return `${sign}${s}${(abs / 1e7).toFixed(2)} Cr`;
@@ -613,9 +676,9 @@ export function formatWithUnits(locale: Locale, value: number, explicitCode?: st
       if (abs >= 1e4) return `${sign}${s}${Math.round(abs / 1e4)}만`;
       break;
     case "RUB":
-      if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(2)} млрд ₽`;
-      if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(2)} млн ₽`;
-      if (abs >= 1e3) return `${sign}${Math.round(abs / 1e3)} тыс. ₽`;
+      if (abs >= 1e9) return `${sign}${formatDecimal("ru", abs / 1e9, 2)} млрд ₽`;
+      if (abs >= 1e6) return `${sign}${formatDecimal("ru", abs / 1e6, 2)} млн ₽`;
+      if (abs >= 1e3) return `${sign}${getNumberFormatter("ru-RU").format(Math.round(abs / 1e3))} тыс. ₽`;
       break;
     case "INR":
       if (abs >= 1e7) return `${sign}${s}${(abs / 1e7).toFixed(2)} Cr`;
@@ -628,14 +691,14 @@ export function formatWithUnits(locale: Locale, value: number, explicitCode?: st
 }
 
 export const KNOWN_CURRENCY_SYMBOLS = new Set([
-  "₹", "$", "€", "£", "¥", "₩", "₽", "C$", "A$", "S$", "Fr.", "Mex$", "R$", "฿", "Rp", "₺", "AED", "SAR", "CHF", "NZ$", "円", "원"
+  "₹", "$", "€", "£", "¥", "₩", "₽", "C$", "A$", "S$", "Fr.", "Mex$", "R$", "฿", "Rp", "₺", "AED", "SAR", "ر.س", "CHF", "NZ$", "円", "원"
 ]);
 
 export function isCurrencySymbol(s?: string): boolean {
   if (!s) return false;
   const trimmed = s.trim();
   if (KNOWN_CURRENCY_SYMBOLS.has(trimmed)) return true;
-  return /^[₹$€£¥₩₽฿₺円원]|^(C\$|A\$|S\$|Mex\$|R\$|NZ\$|AED|SAR|CHF|Fr\.|Rp)/.test(trimmed);
+  return /^[₹$€£¥₩₽฿₺円원]|^(C\$|A\$|S\$|Mex\$|R\$|NZ\$|AED|SAR|ر\.س|CHF|Fr\.|Rp)/.test(trimmed);
 }
 
 export function hasCurrencySymbol(text?: string): boolean {
@@ -648,6 +711,13 @@ export function hasCurrencySymbol(text?: string): boolean {
 
 export function replaceCurrencySymbol(text: string, newSymbol: string): string {
   if (!text) return text;
+  if (
+    text.includes(newSymbol) ||
+    (newSymbol === "¥" && text.includes("円")) ||
+    (newSymbol === "₩" && text.includes("원"))
+  ) {
+    return text;
+  }
   // Sort symbols by length descending to match multi-char symbols before single-char (e.g. 'Mex$' before '$')
   const symbols = Array.from(KNOWN_CURRENCY_SYMBOLS).sort((a, b) => b.length - a.length);
 

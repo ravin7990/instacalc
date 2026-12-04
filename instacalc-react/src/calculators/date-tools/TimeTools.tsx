@@ -6,7 +6,9 @@ import { CalculatorShell } from "@/components/calculator/CalculatorShell";
 import { Field, type FieldSpec } from "@/components/calculator/CalculatorField";
 import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
+import type { Locale } from "@/config/site";
 import { breakDuration, parseTimeString } from "@/engines/life";
+import { formatNumber, formatDecimal } from "@/lib/currency";
 import { dateCopy } from "@/i18n/date-labels";
 import { UsHoursArticle } from "@/components/articles/us/UsHoursArticle";
 import { UsTimeDurationArticle } from "@/components/articles/us/UsTimeDurationArticle";
@@ -18,7 +20,7 @@ import { EsTimeArticle } from "@/components/articles/es/EsDateTimeArticles";
  */
 export default function TimeTools({ seo }: { seo: SeoRecord }) {
   const c = dateCopy(seo.locale);
-  const isMinutes = /minutes/.test(seo.path);
+  const isMinutes = /minutes|minutos/.test(seo.path);
 
   const [minutes, setMinutes] = useState(isMinutes ? 510 : 480);
   const [endTime, setEndTime] = useState("17:30");
@@ -95,7 +97,7 @@ export default function TimeTools({ seo }: { seo: SeoRecord }) {
                 />
               </>
             }
-            results={result ? <TimeResult c={c} r={result} /> : <p className="helper-text">{c.pickDate}</p>}
+            results={result ? <TimeResult locale={seo.locale} c={c} r={result} /> : <p className="helper-text">{c.pickDate}</p>}
           />
 
           {seo.locale === "us" && seo.path.includes("hour-calculator") && <UsHoursArticle />}
@@ -118,9 +120,9 @@ export default function TimeTools({ seo }: { seo: SeoRecord }) {
           locale={seo.locale}
           id="minutes-hours-calculator"
           title={c.hours}
-          summary={result ? { label: c.hours, value: String(result.hours) } : null}
+          summary={result ? { label: c.hours, value: formatNumber(seo.locale, result.hours) } : null}
           inputs={<Field spec={minuteField} onChange={setMinutes} />}
-          results={result ? <TimeResult c={c} r={result} /> : null}
+          results={result ? <TimeResult locale={seo.locale} c={c} r={result} /> : null}
         />
 
         {seo.locale === "es" && <EsTimeArticle seo={seo} />}
@@ -131,15 +133,15 @@ export default function TimeTools({ seo }: { seo: SeoRecord }) {
   );
 }
 
-function TimeResult({ c, r }: { c: ReturnType<typeof dateCopy>; r: ReturnType<typeof breakDuration> }) {
+function TimeResult({ locale, c, r }: { locale: Locale; c: ReturnType<typeof dateCopy>; r: ReturnType<typeof breakDuration> }) {
   // The shell already renders total hours as the headline, so there is no
   // "hours" row here, and no row needs its own emphasis styling.
   const rows = [
-    { key: c.days_, value: String(r.days) },
-    { key: c.minutes, value: String(r.minutes) },
-    { key: c.decimalHours, value: r.decimalHours.toFixed(4) },
+    { key: c.days_, value: formatNumber(locale, r.days) },
+    { key: c.minutes, value: formatNumber(locale, r.minutes) },
+    { key: c.decimalHours, value: formatDecimal(locale, r.decimalHours, 4) },
     { key: c.timeHms, value: r.hms },
-    { key: c.totalTime, value: `${r.totalHours.toFixed(2)} ${c.hours}` },
+    { key: c.totalTime, value: `${formatDecimal(locale, r.totalHours, 2)} ${c.hours}` },
   ];
   return (
     <ul className="kv-list">

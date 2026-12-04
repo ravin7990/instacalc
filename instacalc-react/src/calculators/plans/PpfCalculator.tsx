@@ -23,7 +23,15 @@ export default createCalculatorPage((locale: Locale) => {
         min: 500, max: 1_500_000, step: 500,
         slider: { min: 5_000, max: 500_000, step: 1000 },
         prefix: p,
-        chips: [50_000, 100_000, 150_000, 300_000, 500_000].map((v) => ({ label: `${p}${v / 1000}K`, value: v })),
+        chips: [50_000, 100_000, 150_000, 300_000, 500_000].map((v) => ({
+          label:
+            locale === "ja"
+              ? `${v / 10_000}万円`
+              : locale === "ru"
+              ? `${v / 1000} тыс. ₽`
+              : `${p}${v / 1000}K`,
+          value: v,
+        })),
       },
       {
         key: "rate", label: c.interestRate, value: 7.1, min: 4, max: 12, step: 0.05, suffix: "%",

@@ -367,7 +367,10 @@
   }
 
   function calculateAge(birthDateString) {
-    const birth = new Date(birthDateString);
+    const parts = String(birthDateString || '').split('-');
+    const birth = parts.length === 3
+      ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+      : new Date(birthDateString);
     if (isNaN(birth.getTime())) return null;
 
     const today = new Date();

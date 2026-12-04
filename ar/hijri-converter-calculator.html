@@ -363,7 +363,7 @@
       if (dir === 'g2h') {
         const val = document.getElementById('gregDateInput').value;
         if (!val) return;
-        const d = new Date(val);
+        const [yy, mm, dd] = val.split('-').map(Number); const d = new Date(yy, mm - 1, dd);
         const dayName = weekDays[d.getDay()];
         const res = arEngines.gregorianToHijri(d.getFullYear(), d.getMonth() + 1, d.getDate());
 

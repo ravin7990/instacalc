@@ -9,7 +9,7 @@ import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { calculateMutualFund, type RiskScenario } from "@/engines/mutual-fund";
 import { fundCopy } from "@/i18n/fund-labels";
-import { formatCurrency, formatWithUnits, symbol, money as moneyFormat } from "@/lib/currency";
+import { formatCurrency, formatWithUnits, symbol, money as moneyFormat, formatDecimal } from "@/lib/currency";
 import { useCurrency } from "@/app/CurrencyContext";
 import { JaMutualFundArticle } from "@/components/articles/ja/JaMutualFundArticle";
 import { RuMutualFundArticle } from "@/components/articles/ru/RuMutualFundArticle";
@@ -145,7 +145,7 @@ export default function MutualFundCalculator({ seo }: { seo: SeoRecord }) {
     { k: c.totalInvested, v: money(result.invested) },
     { k: c.estimatedReturns, v: money(result.grossCorpus - result.invested) },
     ...(advanced && s.inflation > 0 ? [{ k: c.realTerms, v: money(result.netRealTerms) }] : []),
-    { k: c.effectiveCagr, v: `${result.effectiveCagr.toFixed(2)}%` },
+    { k: c.effectiveCagr, v: `${formatDecimal(seo.locale, result.effectiveCagr, 2)}%` },
   ];
 
   const summaryText = [

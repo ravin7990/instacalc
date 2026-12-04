@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { Locale } from "@/config/site";
 import { triangleLabels, translateClassification } from "@/i18n/triangle-labels";
+import { formatDecimal, formatFlexibleNumber } from "@/lib/currency";
 
 export type TriangleVisualMode = "obtuse" | "scalene" | "isosceles" | "any3" | "right" | "trapezoid";
 
@@ -29,14 +30,13 @@ export interface ObtuseTriangleDiagramProps {
   locale?: Locale;
 }
 
-const formatNum = (n: number | undefined): string => {
-  if (n === undefined || isNaN(n)) return "0";
-  if (Number.isInteger(n)) return n.toString();
-  return Number(n.toFixed(3)).toString();
-};
-
 export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTriangleDiagramProps) {
   const t = triangleLabels(locale);
+  const formatNum = (n: number | undefined): string => {
+    if (n === undefined || isNaN(n)) return "0";
+    return formatFlexibleNumber(locale, n, 3);
+  };
+  const fd = (n: number, d: number): string => formatDecimal(locale, n, d);
   const vbW = 490;
   const vbH = 300;
 
@@ -200,7 +200,7 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
                 stroke={colAngle}
                 strokeWidth="2"
               />
-              <SvgBadge x={pObtuse.x + arcC_r + 20} y={groundY - 14} text={`c: ${angleC.toFixed(1)}°`} color={colAngle} />
+              <SvgBadge x={pObtuse.x + arcC_r + 20} y={groundY - 14} text={`c: ${fd(angleC, 1)}°`} color={colAngle} />
             </>
           )}
 
@@ -214,11 +214,11 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
                 stroke={colAngle}
                 strokeWidth="2"
               />
-              <SvgBadge x={pRight.x - arcB_r - 20} y={groundY - 12} text={`b: ${angleB.toFixed(1)}°`} color={colAngle} />
+              <SvgBadge x={pRight.x - arcB_r - 20} y={groundY - 12} text={`b: ${fd(angleB, 1)}°`} color={colAngle} />
             </>
           )}
 
-          {angleA > 0 && <SvgBadge x={pApex.x + 24} y={pApex.y + 20} text={`a: ${angleA.toFixed(1)}°`} color={colAngle} />}
+          {angleA > 0 && <SvgBadge x={pApex.x + 24} y={pApex.y + 20} text={`a: ${fd(angleA, 1)}°`} color={colAngle} />}
 
           <circle cx={pApex.x} cy={pApex.y} r="4.5" fill={colShape} />
           <circle cx={pObtuse.x} cy={pObtuse.y} r="4.5" fill={colAngle} />
@@ -314,9 +314,9 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
           <SvgBadge x={(pApex.x + pRight.x) / 2 + 24} y={(pApex.y + groundY) / 2} text={`a = ${formatNum(sideA)}${uStr}`} color={colA} />
 
           {/* Angles */}
-          <SvgBadge x={pLeft.x + 28} y={groundY - 14} text={`c: ${angleC.toFixed(1)}°`} color={colAngle} />
-          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`b: ${angleB.toFixed(1)}°`} color={colAngle} />
-          <SvgBadge x={pApex.x} y={pApex.y + 20} text={`a: ${angleA.toFixed(1)}°`} color={colAngle} />
+          <SvgBadge x={pLeft.x + 28} y={groundY - 14} text={`c: ${fd(angleC, 1)}°`} color={colAngle} />
+          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`b: ${fd(angleB, 1)}°`} color={colAngle} />
+          <SvgBadge x={pApex.x} y={pApex.y + 20} text={`a: ${fd(angleA, 1)}°`} color={colAngle} />
 
           <circle cx={pLeft.x} cy={pLeft.y} r="4.5" fill={colShape} />
           <circle cx={pApex.x} cy={pApex.y} r="4.5" fill={colShape} />
@@ -396,9 +396,9 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
           <SvgBadge x={(pApex.x + pRight.x) / 2 + 24} y={(pApex.y + groundY) / 2} text={`A = ${formatNum(sideA)}${uStr}`} color={colA} />
 
           {/* Equal Base Angles & Apex Angle */}
-          <SvgBadge x={pLeft.x + 28} y={groundY - 14} text={`c: ${angleC.toFixed(1)}°`} color={colAngle} />
-          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`b: ${angleB.toFixed(1)}°`} color={colAngle} />
-          <SvgBadge x={pApex.x} y={pApex.y + 20} text={`a: ${angleA.toFixed(1)}°`} color={colAngle} />
+          <SvgBadge x={pLeft.x + 28} y={groundY - 14} text={`c: ${fd(angleC, 1)}°`} color={colAngle} />
+          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`b: ${fd(angleB, 1)}°`} color={colAngle} />
+          <SvgBadge x={pApex.x} y={pApex.y + 20} text={`a: ${fd(angleA, 1)}°`} color={colAngle} />
 
           <circle cx={pLeft.x} cy={pLeft.y} r="4.5" fill={colShape} />
           <circle cx={pApex.x} cy={pApex.y} r="4.5" fill={colShape} />
@@ -440,9 +440,9 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
           <SvgBadge x={(pApex.x + pRight.x) / 2 + 24} y={(pApex.y + groundY) / 2} text={`A = ${formatNum(sideA)}${uStr}`} color={colA} />
 
           {/* Angles a, b, c matching Screenshot 1 */}
-          <SvgBadge x={pLeft.x + 28} y={groundY - 14} text={`a: ${angleA.toFixed(1)}°`} color={colAngle} />
-          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`b: ${angleB.toFixed(1)}°`} color={colAngle} />
-          <SvgBadge x={pApex.x} y={pApex.y + 22} text={`c: ${angleC.toFixed(1)}°`} color={colAngle} />
+          <SvgBadge x={pLeft.x + 28} y={groundY - 14} text={`a: ${fd(angleA, 1)}°`} color={colAngle} />
+          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`b: ${fd(angleB, 1)}°`} color={colAngle} />
+          <SvgBadge x={pApex.x} y={pApex.y + 22} text={`c: ${fd(angleC, 1)}°`} color={colAngle} />
 
           <circle cx={pLeft.x} cy={pLeft.y} r="4.5" fill={colShape} />
           <circle cx={pApex.x} cy={pApex.y} r="4.5" fill={colShape} />
@@ -516,9 +516,9 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
           <SvgBadge x={(pTop.x + pRight.x) / 2 + 24} y={(pTop.y + groundY) / 2 - 14} text={`C = ${formatNum(sideC)}${uStr}`} color="#f59e0b" />
 
           {/* Angle Badges matching user screenshot */}
-          <SvgBadge x={pCorner.x + 28} y={groundY - 14} text="X: 90.0°" color="#0284c7" />
-          <SvgBadge x={pTop.x + 28} y={pTop.y + 20} text={`Y: ${angleA.toFixed(1)}°`} color="#0284c7" />
-          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`Z: ${angleB.toFixed(1)}°`} color="#0284c7" />
+          <SvgBadge x={pCorner.x + 28} y={groundY - 14} text={`X: ${fd(90, 1)}°`} color="#0284c7" />
+          <SvgBadge x={pTop.x + 28} y={pTop.y + 20} text={`Y: ${fd(angleA, 1)}°`} color="#0284c7" />
+          <SvgBadge x={pRight.x - 28} y={groundY - 14} text={`Z: ${fd(angleB, 1)}°`} color="#0284c7" />
         </>
       );
     }
@@ -556,7 +556,7 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
         <SvgBadge x={(pTR.x + pBR.x) / 2 + 28} y={(y0 + groundY) / 2} text={`Slant = ${formatNum(slant)}${uStr}`} color={colA} />
       </>
     );
-  }, [mode, h, c, w, sideA, sideB, sideC, angleA, angleB, angleC, slant, taperAngle, unit]);
+  }, [mode, h, c, w, sideA, sideB, sideC, angleA, angleB, angleC, slant, taperAngle, unit, locale]);
 
   const legendItems = useMemo(() => {
     const areaUnitStr = unit ? ` ${unit}²` : ` ${t.results.sqUnits}`;
@@ -567,9 +567,9 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
         { label: t.fields.offsetW, val: `${formatNum(w)}${uStr}`, color: colW },
         { label: t.fields.sideSmallA, val: `${formatNum(sideA)}${uStr}`, color: colA },
         { label: t.fields.sideSmallB, val: `${formatNum(sideB)}${uStr}`, color: colB },
-        { label: t.results.angleA, val: `${angleA.toFixed(1)}°`, color: colAngle },
-        { label: t.results.angleB, val: `${angleB.toFixed(1)}°`, color: colAngle },
-        { label: t.results.angleC, val: `${angleC.toFixed(1)}°`, color: colAngle },
+        { label: t.results.angleA, val: `${fd(angleA, 1)}°`, color: colAngle },
+        { label: t.results.angleB, val: `${fd(angleB, 1)}°`, color: colAngle },
+        { label: t.results.angleC, val: `${fd(angleC, 1)}°`, color: colAngle },
         { label: t.results.area, val: `${formatNum(area)}${areaUnitStr}`, color: colC },
         { label: t.results.perimeter, val: `${formatNum(perimeter)}${uStr}`, color: colShape },
       ];
@@ -579,8 +579,8 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
         { label: t.results.centralHeight, val: `${formatNum(h)}${uStr}`, color: colH },
         { label: t.results.baseLength, val: `${formatNum(c)}${uStr}`, color: colC },
         { label: t.results.equalLegs, val: `${formatNum(sideA)}${uStr}`, color: colB },
-        { label: t.fields.apexAngleA, val: `${angleA.toFixed(1)}°`, color: colAngle },
-        { label: t.results.baseAngles, val: `${angleB.toFixed(1)}°`, color: colAngle },
+        { label: t.fields.apexAngleA, val: `${fd(angleA, 1)}°`, color: colAngle },
+        { label: t.results.baseAngles, val: `${fd(angleB, 1)}°`, color: colAngle },
         { label: t.results.area, val: `${formatNum(area)}${areaUnitStr}`, color: colC },
         { label: t.results.perimeter, val: `${formatNum(perimeter)}${uStr}`, color: colShape },
       ];
@@ -590,9 +590,9 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
         { label: t.fields.sideA, val: `${formatNum(sideA || h)}${uStr}`, color: "#ef4444" },
         { label: t.fields.sideB, val: `${formatNum(sideB || c)}${uStr}`, color: "#8b5cf6" },
         { label: t.fields.sideC, val: `${formatNum(sideC)}${uStr}`, color: "#f59e0b" },
-        { label: t.results.angleX, val: "90.0°", color: "#0284c7" },
-        { label: t.results.angleY, val: `${angleA.toFixed(2)}°`, color: "#0284c7" },
-        { label: t.results.angleZ, val: `${angleB.toFixed(2)}°`, color: "#0284c7" },
+        { label: t.results.angleX, val: `${fd(90, 1)}°`, color: "#0284c7" },
+        { label: t.results.angleY, val: `${fd(angleA, 2)}°`, color: "#0284c7" },
+        { label: t.results.angleZ, val: `${fd(angleB, 2)}°`, color: "#0284c7" },
         { label: t.results.area, val: `${formatNum(area)}${areaUnitStr}`, color: "#8b5cf6" },
         { label: t.results.perimeter, val: `${formatNum(perimeter)}${uStr}`, color: "#0284c7" },
       ];
@@ -603,7 +603,7 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
         { label: t.results.topBase, val: `${formatNum(w)}${uStr}`, color: colW },
         { label: t.results.botBase, val: `${formatNum(c)}${uStr}`, color: colC },
         { label: t.results.slantEdge, val: `${formatNum(slant)}${uStr}`, color: colA },
-        { label: t.results.taperAngle, val: `${taperAngle.toFixed(1)}°`, color: colAngle },
+        { label: t.results.taperAngle, val: `${fd(taperAngle, 1)}°`, color: colAngle },
         { label: t.results.area, val: `${formatNum(area)}${areaUnitStr}`, color: colC },
         { label: t.results.perimeter, val: `${formatNum(perimeter)}${uStr}`, color: colShape },
       ];
@@ -612,13 +612,13 @@ export function ObtuseTriangleDiagram({ data, title, locale = "en" }: ObtuseTria
       { label: t.fields.sideSmallA, val: `${formatNum(sideA)}${uStr}`, color: colA },
       { label: t.fields.sideSmallB, val: `${formatNum(sideB)}${uStr}`, color: colB },
       { label: t.fields.sideSmallC, val: `${formatNum(sideC)}${uStr}`, color: colC },
-      { label: t.results.angleA, val: `${angleA.toFixed(1)}°`, color: colAngle },
-      { label: t.results.angleB, val: `${angleB.toFixed(1)}°`, color: colAngle },
-      { label: t.results.angleC, val: `${angleC.toFixed(1)}°`, color: colAngle },
+      { label: t.results.angleA, val: `${fd(angleA, 1)}°`, color: colAngle },
+      { label: t.results.angleB, val: `${fd(angleB, 1)}°`, color: colAngle },
+      { label: t.results.angleC, val: `${fd(angleC, 1)}°`, color: colAngle },
       { label: t.results.area, val: `${formatNum(area)}${areaUnitStr}`, color: colC },
       { label: t.results.perimeter, val: `${formatNum(perimeter)}${uStr}`, color: colShape },
     ];
-  }, [mode, h, c, w, sideA, sideB, sideC, angleA, angleB, angleC, area, perimeter, slant, taperAngle, unit, uStr, t]);
+  }, [mode, h, c, w, sideA, sideB, sideC, angleA, angleB, angleC, area, perimeter, slant, taperAngle, unit, uStr, t, locale]);
 
   return (
     <div className="diagram-card" aria-label="Interactive Triangle Diagram">

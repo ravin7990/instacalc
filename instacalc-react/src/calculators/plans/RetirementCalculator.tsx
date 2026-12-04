@@ -179,7 +179,19 @@ export default function RetirementCalculator({ seo }: { seo: SeoRecord }) {
       slider: { min: 0, max: isEs ? 1_000_000 : 2_000_000, step: isEs ? 5_000 : 10_000 },
       prefix: p,
       chips: (isEs ? [0, 20_000, 50_000, 150_000, 300_000] : [0, 50_000, 250_000, 1_000_000, 5_000_000]).map((v) => ({
-        label: isEs ? `${v / 1000}K €` : `${p}${v / 1000}K`,
+        label: isEs
+          ? `${v / 1000}K €`
+          : isJa
+          ? v === 0
+            ? "0円"
+            : `${v / 10_000}万円`
+          : isRu
+          ? v === 0
+            ? "0 ₽"
+            : v >= 1_000_000
+            ? `${v / 1_000_000} млн ₽`
+            : `${v / 1000} тыс. ₽`
+          : `${p}${v / 1000}K`,
         value: v,
       })),
     },

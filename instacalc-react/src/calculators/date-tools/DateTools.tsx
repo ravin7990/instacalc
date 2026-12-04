@@ -28,8 +28,8 @@ import { EsDateArticle } from "@/components/articles/es/EsDateTimeArticles";
 export default function DateTools({ seo }: { seo: SeoRecord }) {
   const c = dateCopy(seo.locale);
   const isEs = seo.locale === "es";
-  // dayscalculator / weekcalculator / the Japanese date tools all use this.
-  const isWeeks = /week/.test(seo.path);
+  // dayscalculator / weekcalculator / the Japanese & Spanish date tools all use this.
+  const isWeeks = /week|semanas/.test(seo.path);
   const isJapanese = /daycounter/.test(seo.path);
 
   const today = useMemo(() => toIsoDate(new Date()), []);
@@ -94,9 +94,9 @@ export default function DateTools({ seo }: { seo: SeoRecord }) {
               <DatePresets
                 presets={[
                   { label: c.today, iso: today },
-                  { label: isEs ? "−7 días" : "−7d", iso: toIsoDate(addToDate(new Date(), { days: -7 })) },
-                  { label: isEs ? "−30 días" : "−30d", iso: toIsoDate(addToDate(new Date(), { days: -30 })) },
-                  { label: isEs ? "−1 año" : "−1y", iso: toIsoDate(addToDate(new Date(), { years: -1 })) },
+                  { label: isEs ? "−7 días" : seo.locale === "ja" ? "−7日" : "−7d", iso: toIsoDate(addToDate(new Date(), { days: -7 })) },
+                  { label: isEs ? "−30 días" : seo.locale === "ja" ? "−30日" : "−30d", iso: toIsoDate(addToDate(new Date(), { days: -30 })) },
+                  { label: isEs ? "−1 año" : seo.locale === "ja" ? "−1年" : "−1y", iso: toIsoDate(addToDate(new Date(), { years: -1 })) },
                 ]}
                 onPick={setTo}
               />
@@ -118,7 +118,7 @@ export default function DateTools({ seo }: { seo: SeoRecord }) {
                   ))}
                 </div>
                 <p className="field-result">
-                  {c.resultDate}: <strong>{result?.shifted ?? "—"}</strong>
+                  {c.resultDate}: <strong>{result ? formatDate(seo.locale, result.shifted, "short") : "—"}</strong>
                 </p>
               </div>
             </>

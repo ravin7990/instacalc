@@ -1,4 +1,6 @@
 import { CATEGORIES, type Category, type Unit } from "@/engines/units-data";
+import type { Locale } from "@/config/site";
+import { getLocaleTag } from "@/lib/currency";
 
 export { CATEGORIES };
 export type { Category, Unit };
@@ -57,12 +59,20 @@ export interface ParsedConversion {
  * Returns null when the phrase is not a recognisable conversion.
  */
 export function parseConversion(input: string): ParsedConversion | null {
-  const cleaned = input.trim().toLowerCase().replace(/,/g, "");
+  const cleaned = input.trim().toLowerCase();
   const match = cleaned.match(
-    /^(-?\d+(?:\.\d+)?)\s*([a-z]+(?:\^?\d)?)\s*(?:to|in|as|into|>|→)\s*([a-z]+(?:\^?\d)?)$/,
+    /^(-?[\d.,]+)\s*([a-z]+(?:\^?\d)?)\s*(?:to|in|as|into|>|→)\s*([a-z]+(?:\^?\d)?)$/,
   );
   if (!match) return null;
-  const value = Number(match[1]);
+  let numStr = match[1];
+  if (numStr.includes(",") && numStr.includes(".")) {
+    numStr = numStr.replace(/,/g, "");
+  } else if (/^-?\d{1,3}(?:,\d{3})+$/.test(numStr)) {
+    numStr = numStr.replace(/,/g, "");
+  } else {
+    numStr = numStr.replace(/,/g, ".");
+  }
+  const value = Number(numStr);
   if (!Number.isFinite(value)) return null;
   return { value, from: match[2], to: match[3] };
 }
@@ -86,9 +96,10 @@ export function searchUnits(query: string, limit = 8): Suggestion[] {
 }
 
 /** Rounds to a sensible number of significant digits for display. */
-export function formatResult(n: number): string {
+export function formatResult(n: number, locale?: Locale): string {
   if (!Number.isFinite(n)) return "—";
   const abs = Math.abs(n);
   if (abs !== 0 && (abs < 1e-4 || abs >= 1e12)) return n.toExponential(4);
-  return Number(n.toPrecision(8)).toLocaleString("en-US");
+  const tag = locale ? getLocaleTag(locale) : "en-US";
+  return Number(n.toPrecision(8)).toLocaleString(tag);
 }

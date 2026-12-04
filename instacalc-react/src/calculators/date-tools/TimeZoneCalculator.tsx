@@ -6,6 +6,7 @@ import { CalculatorShell } from "@/components/calculator/CalculatorShell";
 import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { dateCopy } from "@/i18n/date-labels";
+import { getLocaleTag } from "@/lib/currency";
 import { UsTimeZoneArticle } from "@/components/articles/us/UsTimeZoneArticle";
 import { EsTimeZoneArticle } from "@/components/articles/es/EsDateTimeArticles";
 
@@ -86,14 +87,14 @@ export default function TimeZoneCalculator({ seo }: { seo: SeoRecord }) {
     const guess = Date.UTC(2026, 0, 15, h, m);
     const instant = new Date(guess - offsetOf(guess, from));
 
-    const formatted = new Intl.DateTimeFormat(isEs ? "es-ES" : "en-US", {
+    const formatted = new Intl.DateTimeFormat(getLocaleTag(seo.locale), {
       timeZone: to,
       dateStyle: "full",
       timeStyle: "short",
     }).format(instant);
 
     return { formatted, fromLabel: labelFor(from), toLabel: labelFor(to), instant };
-  }, [time, from, to, isEs]);
+  }, [time, from, to, seo.locale]);
 
   const rows = result
     ? [

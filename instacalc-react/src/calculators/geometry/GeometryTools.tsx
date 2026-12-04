@@ -14,6 +14,7 @@ import {
   squareDiagonal,
 } from "@/engines/geometry";
 import { geoCopy } from "@/i18n/geometry-labels";
+import { formatDecimal } from "@/lib/currency";
 import { GeometryDiagram } from "@/calculators/geometry/GeometryDiagram";
 import { UsDiagonalArticle } from "@/components/articles/us/UsDiagonalArticle";
 import { UsTriangleArticle } from "@/components/articles/us/UsTriangleArticle";
@@ -113,19 +114,21 @@ export default function GeometryTools({ seo }: { seo: SeoRecord }) {
               { key: "b", label: shape === "right" ? c.sideB : c.width, value: v.b, min: 0.1, max: 1000, step: 0.1 },
             ];
 
+  const fd = (num: number, d: number) => formatDecimal(seo.locale, num, d);
+
   // No row needs emphasis styling: the shell already renders the headline.
   const rows: Array<{ key: string; value: string }> =
     isTriangle && right
       ? [
           // For a right triangle the headline diagonal IS the hypotenuse
           // (result.diagonal === right.c), so listing it again duplicated it.
-          { key: c.area, value: `${right.area.toFixed(4)} ${c.squareUnits}` },
-          { key: c.perimeter, value: `${right.perimeter.toFixed(4)} ${c.units}` },
-          { key: c.angleA, value: `${right.angleA.toFixed(2)}°` },
-          { key: c.angleB, value: `${right.angleB.toFixed(2)}°` },
+          { key: c.area, value: `${fd(right.area, 4)} ${c.squareUnits}` },
+          { key: c.perimeter, value: `${fd(right.perimeter, 4)} ${c.units}` },
+          { key: c.angleA, value: `${fd(right.angleA, 2)}°` },
+          { key: c.angleB, value: `${fd(right.angleB, 2)}°` },
           {
             key: c.trigRatios,
-            value: `sin=${right.sinA.toFixed(3)} cos=${right.cosA.toFixed(3)} tan=${right.tanA.toFixed(3)}`,
+            value: `sin=${fd(right.sinA, 3)} cos=${fd(right.cosA, 3)} tan=${fd(right.tanA, 3)}`,
           },
           {
             key: c.classification,
@@ -153,8 +156,8 @@ export default function GeometryTools({ seo }: { seo: SeoRecord }) {
           // No diagonal row: the shell already leads with it. In right-triangle
           // mode the hypotenuse row stays, because it is a distinct label the
           // headline does not use.
-          { key: c.perimeter, value: `${result.perimeter.toFixed(4)} ${c.units}` },
-          { key: c.area, value: `${result.area.toFixed(4)} ${c.squareUnits}` },
+          { key: c.perimeter, value: `${fd(result.perimeter, 4)} ${c.units}` },
+          { key: c.area, value: `${fd(result.area, 4)} ${c.squareUnits}` },
           { key: c.formula, value: result.formula },
         ];
 
@@ -169,7 +172,7 @@ export default function GeometryTools({ seo }: { seo: SeoRecord }) {
           id={isTriangle ? "triangle-calculator" : "diagonal-calculator"}
           title={c.diagonal}
           hasDiagram={true}
-          summary={{ label: c.diagonal, value: `${result.diagonal.toFixed(3)} ${c.units}` }}
+          summary={{ label: c.diagonal, value: `${fd(result.diagonal, 3)} ${c.units}` }}
           inputs={
             <>
               <div className="field-card">

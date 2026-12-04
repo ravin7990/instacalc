@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { trackCalculatorInput, trackCalculatorSlider, trackCalculatorChip } from "@/lib/analytics";
 import { useCurrency } from "@/app/CurrencyContext";
-import { isCurrencySymbol, hasCurrencySymbol, replaceCurrencySymbol } from "@/lib/currency";
+import { usePageContext } from "@/app/PageContext";
+import type { Locale } from "@/config/site";
+import { isCurrencySymbol, hasCurrencySymbol, replaceCurrencySymbol, formatFlexibleNumber } from "@/lib/currency";
 
 /**
  * Config-driven input primitives.
@@ -49,6 +51,8 @@ export function Field({
   const slider = spec.slider ?? { min: spec.min, max: spec.max, step: spec.step };
 
   const { symbol: activeSym } = useCurrency();
+  const pageCtx = usePageContext();
+  const locale = pageCtx?.locale ?? "en";
   const isCur = Boolean(spec.prefix && isCurrencySymbol(spec.prefix));
   const effectivePrefix = isCur ? activeSym : (spec.prefix === "\u0000" ? activeSym : spec.prefix);
 
@@ -225,7 +229,7 @@ export function Field({
   const isTooHigh = isFocused && inputText.trim() !== "" && Number.isFinite(currentNum) && currentNum > spec.max;
   const hasBoundsWarning = isTooLow || isTooHigh;
 
-  const displayBadge = formatWithUnit(spec.value, effectivePrefix, spec.suffix);
+  const displayBadge = formatWithUnit(locale, spec.value, effectivePrefix, spec.suffix);
 
   return (
     <div
@@ -305,25 +309,9 @@ export function Field({
   );
 }
 
-function formatWithUnit(value: number, prefix?: string, suffix?: string): string {
+function formatWithUnit(locale: Locale, value: number, prefix?: string, suffix?: string): string {
   const n = Number.isFinite(value) ? value : 0;
-  let formatted = String(n);
-  if (typeof document !== "undefined") {
-    const lang = document.documentElement.lang?.toLowerCase() || "";
-    const path = typeof window !== "undefined" ? window.location.pathname.toLowerCase() : "";
-    const locale = (lang.startsWith("es") || path.startsWith("/es/"))
-      ? "es-ES"
-      : (lang.startsWith("ja") || path.startsWith("/ja/"))
-      ? "ja-JP"
-      : (lang.startsWith("ko") || path.startsWith("/ko/"))
-      ? "ko-KR"
-      : (lang.startsWith("ru") || path.startsWith("/ru/"))
-      ? "ru-RU"
-      : "en-US";
-    formatted = Math.abs(n) >= 1000 ? n.toLocaleString(locale) : String(n);
-  } else {
-    formatted = Math.abs(n) >= 1000 ? n.toLocaleString("en-US") : String(n);
-  }
+  const formatted = formatFlexibleNumber(locale, n, 6);
   let suf = "";
   if (suffix) {
     suf = (suffix.startsWith("%") || suffix.startsWith("°") || suffix.startsWith(" ") || suffix.startsWith("/"))

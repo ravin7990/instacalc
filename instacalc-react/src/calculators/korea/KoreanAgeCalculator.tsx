@@ -7,11 +7,12 @@ import { DateField } from "@/components/calculator/DateField";
 import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { calculateKoreanAge } from "@/engines/korea";
-import { formatNumber } from "@/lib/currency";
+import { toIsoDate } from "@/engines/dates";
+import { formatNumber, formatDate } from "@/lib/currency";
 import { KoKoreanAgeArticle } from "@/components/articles/ko/KoKoreanAgeArticle";
 
 export default function KoreanAgeCalculator({ seo }: { seo: SeoRecord }) {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = toIsoDate(new Date());
   const [birth, setBirth] = useState("2000-01-01");
   const [refDate, setRefDate] = useState(todayIso);
 
@@ -23,7 +24,7 @@ export default function KoreanAgeCalculator({ seo }: { seo: SeoRecord }) {
     { k: "세는 나이 (한국식 전통 나이)", v: `${result.countingAge}세` },
     { k: "태어난 해 12간지 띠", v: `${result.zodiac}띠` },
     { k: "살아온 총 일수", v: `${n(result.daysLived)}일 (${n(result.months)}개월)` },
-    { k: "다음 생일까지 남은 일수", v: `${result.daysToBirthday}일 (다음 생일: ${result.nextBirthday})` },
+    { k: "다음 생일까지 남은 일수", v: `${n(result.daysToBirthday)}일 (다음 생일: ${formatDate(seo.locale, result.nextBirthday, "long")})` },
     { k: "청소년보호법(술·담배) 기준", v: result.yearAge >= 19 ? "이용 가능 (만 19세 이상 연도 도달)" : "청소년 보호 대상" },
     { k: "운전면허 1종·2종 취득 가능", v: result.manAge >= 18 ? "취득 가능 (만 18세 이상)" : "취득 불가 (만 18세 미만)" },
   ];

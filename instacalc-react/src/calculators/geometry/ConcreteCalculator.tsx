@@ -8,6 +8,7 @@ import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { calculateConcrete, MIX_DATA, type ConcreteShape } from "@/engines/concrete";
 import { CONCRETE_DEFAULTS, concreteFields } from "@/calculators/geometry/concrete-fields";
+import { formatNumber, formatDecimal, formatFlexibleNumber } from "@/lib/currency";
 import { geoCopy } from "@/i18n/geometry-labels";
 import { UsConcreteArticle } from "@/components/articles/us/UsConcreteArticle";
 import { JaConcreteArticle } from "@/components/articles/ja/JaConcreteArticle";
@@ -50,19 +51,23 @@ export default function ConcreteCalculator({ seo }: { seo: SeoRecord }) {
   const isKo = seo.locale === "ko";
   const isRu = seo.locale === "ru";
   const isEs = seo.locale === "es";
-  const cuYds = (result.wetVolume * 1.30795).toFixed(2);
-  const cuFt = (result.wetVolume * 35.3147).toFixed(1);
-  const bags80 = Math.ceil(result.wetVolume * 1.30795 * 45);
-  const bags60 = Math.ceil(result.wetVolume * 1.30795 * 60);
+  const fn = (num: number) => formatNumber(seo.locale, num);
+  const ff = (num: number) => formatFlexibleNumber(seo.locale, num, 3);
+  const fd = (num: number, d: number) => formatDecimal(seo.locale, num, d);
+
+  const cuYds = fd(result.wetVolume * 1.30795, 2);
+  const cuFt = fd(result.wetVolume * 35.3147, 1);
+  const bags80 = fn(Math.ceil(result.wetVolume * 1.30795 * 45));
+  const bags60 = fn(Math.ceil(result.wetVolume * 1.30795 * 60));
 
   // Korean cement standard: 1 bag = 40 kg (KS L 5201)
-  const bags40 = Math.ceil(result.cementWeight / 40);
-  const remiconTrucks = (result.wetVolume / 6).toFixed(1);
+  const bags40 = fn(Math.ceil(result.cementWeight / 40));
+  const remiconTrucks = fd(result.wetVolume / 6, 1);
 
   // Russian / LatAm cement standard: 50 kg; Spain / EU standard: 25 kg
-  const bags50 = Math.ceil(result.cementWeight / 50);
-  const bags25 = Math.ceil(result.cementWeight / 25);
-  const mixerTrucks7 = (result.wetVolume / 7).toFixed(1);
+  const bags50 = fn(Math.ceil(result.cementWeight / 50));
+  const bags25 = fn(Math.ceil(result.cementWeight / 25));
+  const mixerTrucks7 = fd(result.wetVolume / 7, 1);
 
   const rows = isUs
     ? [
@@ -70,42 +75,42 @@ export default function ConcreteCalculator({ seo }: { seo: SeoRecord }) {
         { key: "Cubic Feet (ft³)", value: `${cuFt} cu ft` },
         { key: "80-lb Bags Needed", value: `${bags80} bags` },
         { key: "60-lb Bags Needed", value: `${bags60} bags` },
-        { key: "Metric Volume", value: `${result.wetVolume} m³` },
+        { key: "Metric Volume", value: `${ff(result.wetVolume)} m³` },
         { key: c.mixRatio, value: result.mix.join(" : ") },
       ]
     : isKo
     ? [
-        { key: "타설 체적 (루베)", value: `${result.wetVolume} m³ (루베)` },
+        { key: "타설 체적 (루베)", value: `${ff(result.wetVolume)} m³ (루베)` },
         { key: "레미콘 차량 (6루베 기준)", value: `약 ${remiconTrucks} 대` },
-        { key: "시멘트 소요량 (40kg 포대)", value: `${bags40} 포대 (${result.cementWeight} kg)` },
-        { key: c.sand, value: `${result.sandWeight} kg (${result.sandVolume.toFixed(2)} m³)` },
-        { key: c.aggregate, value: `${result.aggregateWeight} kg (${result.aggregateVolume.toFixed(2)} m³)` },
+        { key: "시멘트 소요량 (40kg 포대)", value: `${bags40} 포대 (${fn(result.cementWeight)} kg)` },
+        { key: c.sand, value: `${fn(result.sandWeight)} kg (${fd(result.sandVolume, 2)} m³)` },
+        { key: c.aggregate, value: `${fn(result.aggregateWeight)} kg (${fd(result.aggregateVolume, 2)} m³)` },
         { key: c.mixRatio, value: result.mix.join(" : ") },
       ]
     : isRu
     ? [
-        { key: "Объем бетона (в кубах)", value: `${result.wetVolume} м³` },
-        { key: "Цемент (мешки по 50 кг ГОСТ)", value: `${bags50} шт. (${result.cementWeight} кг)` },
+        { key: "Объем бетона (в кубах)", value: `${ff(result.wetVolume)} м³` },
+        { key: "Цемент (мешки по 50 кг ГОСТ)", value: `${bags50} шт. (${fn(result.cementWeight)} кг)` },
         { key: "Автобетоносмеситель (миксер 7 м³)", value: `ок. ${mixerTrucks7} рейс.` },
-        { key: "Песок строительный", value: `${result.sandWeight} кг (${result.sandVolume.toFixed(2)} м³)` },
-        { key: "Щебень гранитный (5-20 мм)", value: `${result.aggregateWeight} кг (${result.aggregateVolume.toFixed(2)} м³)` },
+        { key: "Песок строительный", value: `${fn(result.sandWeight)} кг (${fd(result.sandVolume, 2)} м³)` },
+        { key: "Щебень гранитный (5-20 мм)", value: `${fn(result.aggregateWeight)} кг (${fd(result.aggregateVolume, 2)} м³)` },
         { key: "Пропорция смеси (Ц:П:Щ)", value: result.mix.join(" : ") },
       ]
     : isEs
     ? [
-        { key: "Volumen húmedo (con merma)", value: `${result.wetVolume} m³` },
+        { key: "Volumen húmedo (con merma)", value: `${ff(result.wetVolume)} m³` },
         { key: "Cemento (sacos de 25 kg / 50 kg)", value: `${bags25} sacos (25 kg) · ${bags50} sacos (50 kg)` },
-        { key: "Peso total de cemento", value: `${result.cementWeight} kg` },
+        { key: "Peso total de cemento", value: `${fn(result.cementWeight)} kg` },
         { key: "Camión hormigonera (7 m³)", value: `aprox. ${mixerTrucks7} viajes` },
-        { key: c.sand, value: `${result.sandWeight} kg (${result.sandVolume.toFixed(2)} m³)` },
-        { key: c.aggregate, value: `${result.aggregateWeight} kg (${result.aggregateVolume.toFixed(2)} m³)` },
+        { key: c.sand, value: `${fn(result.sandWeight)} kg (${fd(result.sandVolume, 2)} m³)` },
+        { key: c.aggregate, value: `${fn(result.aggregateWeight)} kg (${fd(result.aggregateVolume, 2)} m³)` },
         { key: c.mixRatio, value: result.mix.join(" : ") },
       ]
     : [
-        { key: c.volume, value: `${result.wetVolume} m³` },
-        { key: c.cementBags, value: `${result.cementBags} bags` },
-        { key: c.sand, value: `${result.sandWeight} kg` },
-        { key: c.aggregate, value: `${result.aggregateWeight} kg` },
+        { key: c.volume, value: `${ff(result.wetVolume)} m³` },
+        { key: c.cementBags, value: `${fn(result.cementBags)} bags` },
+        { key: c.sand, value: `${fn(result.sandWeight)} kg` },
+        { key: c.aggregate, value: `${fn(result.aggregateWeight)} kg` },
         { key: c.mixRatio, value: result.mix.join(" : ") },
       ];
 
@@ -155,10 +160,10 @@ export default function ConcreteCalculator({ seo }: { seo: SeoRecord }) {
                 ? "Volumen necesario"
                 : c.dryVolume,
             value: isUs
-              ? `${(result.requiredVolume * 1.30795).toFixed(2)} cu yd`
+              ? `${fd(result.requiredVolume * 1.30795, 2)} cu yd`
               : isRu
-              ? `${result.requiredVolume} м³`
-              : `${result.requiredVolume} m³`,
+              ? `${ff(result.requiredVolume)} м³`
+              : `${ff(result.requiredVolume)} m³`,
           }}
           inputs={
             <>

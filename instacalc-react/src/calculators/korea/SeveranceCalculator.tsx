@@ -90,7 +90,7 @@ export default function SeveranceCalculator({ seo }: { seo: SeoRecord }) {
   ];
 
   const rows = [
-    { k: "총 계속근로일수", v: `${result.employedDays}일 (약 ${result.years.toFixed(2)}년)` },
+    { k: "총 계속근로일수", v: `${n(result.employedDays)}일 (약 ${result.years.toFixed(2)}년)` },
     { k: "법정 퇴직금 수급 자격", v: result.eligible ? "수급 요건 충족 (1년 이상 & 주 15시간 이상)" : "수급 요건 미달" },
     { k: "1일 평균임금 산정액", v: `₩${n(Math.round(result.avgDailyWage))}` },
     { k: "상여금 안분액 (3개월분)", v: `₩${n(Math.round(result.bonusShare))}` },

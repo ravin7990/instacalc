@@ -9,7 +9,7 @@ import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { calculateCatAge, catAgeProjection } from "@/engines/life";
 import { fieldCopy } from "@/i18n/field-labels";
-import { formatNumber } from "@/lib/currency";
+import { formatNumber, formatDecimal, formatFlexibleNumber } from "@/lib/currency";
 import { catCopy } from "@/i18n/life-labels";
 import { JaCatAgeArticle } from "@/components/articles/ja/JaCatAgeArticle";
 import { RuCatAgeArticle } from "@/components/articles/ru/RuCatAgeArticle";
@@ -78,7 +78,10 @@ export default function CatAgeCalculator({ seo }: { seo: SeoRecord }) {
           locale={seo.locale}
           id="cat-age-calculator"
           title={c.humanAge}
-          summary={{ label: c.humanAge, value: `${result.humanYearsLabel} ${c.yearsSuffix}` }}
+          summary={{
+            label: c.humanAge,
+            value: `${formatDecimal(seo.locale, result.humanYears, rounding === 1 ? 0 : 1)} ${c.yearsSuffix}`,
+          }}
           inputs={
             <>
               {fields.map((spec) => (
@@ -141,8 +144,8 @@ export default function CatAgeCalculator({ seo }: { seo: SeoRecord }) {
                         : "Geriátrico (15+ años)"
                       : result.lifeStage,
                 },
-                { label: c.remainingYears, value: `${result.humanYearsRemaining} ${c.yearsSuffix}` },
-                { label: c.catAge, value: `${result.catYears} ${c.yearsSuffix}` },
+                { label: c.remainingYears, value: `${formatFlexibleNumber(seo.locale, result.humanYearsRemaining, 2)} ${c.yearsSuffix}` },
+                { label: c.catAge, value: `${formatFlexibleNumber(seo.locale, result.catYears, 2)} ${c.yearsSuffix}` },
               ]}
             />
           }
@@ -151,8 +154,8 @@ export default function CatAgeCalculator({ seo }: { seo: SeoRecord }) {
             caption={c.projection}
             head={[f.schedule, c.humanAge, c.lifeStage]}
             rows={rows.map((r) => [
-              String(r.catAge),
-              `${r.humanAge} ${c.yearsSuffix}`,
+              formatNumber(seo.locale, r.catAge),
+              `${formatFlexibleNumber(seo.locale, r.humanAge, 2)} ${c.yearsSuffix}`,
               seo.locale === "ru"
                 ? r.stage === "Kitten" ? "Котёнок"
                   : r.stage === "Junior" ? "Юниор"

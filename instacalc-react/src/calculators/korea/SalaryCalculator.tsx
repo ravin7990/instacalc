@@ -47,7 +47,7 @@ export default function SalaryCalculator({ seo }: { seo: SeoRecord }) {
       step: 1_000_000,
       slider: { min: 20_000_000, max: 150_000_000, step: 1_000_000 },
       chips: [30_000_000, 40_000_000, 50_000_000, 70_000_000, 100_000_000].map((v) => ({
-        label: `${v / 10_000_000}천만원`,
+        label: v >= 100_000_000 ? `${v / 100_000_000}억원` : `${v / 10_000_000}천만원`,
         value: v,
       })),
     },

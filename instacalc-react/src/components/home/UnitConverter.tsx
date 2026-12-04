@@ -157,12 +157,12 @@ export function UnitConverter({ locale = "en" }: { locale?: Locale }) {
             {conversion ? (
               <p className="conversion-result">
                 <strong>
-                  {formatResult(conversion.value)} {conversion.from.id}
+                  {formatResult(conversion.value, locale)} {conversion.from.id}
                 </strong>{" "}
                 =
                 <strong className="conversion-value">
                   {" "}
-                  {formatResult(conversion.result)} {conversion.to.id}
+                  {formatResult(conversion.result, locale)} {conversion.to.id}
                 </strong>
                 <span className="conversion-cat"> {conversion.category.name}</span>
               </p>

@@ -1,6 +1,6 @@
 import { createCalculatorPage } from "@/calculators/createCalculatorPage";
 import { calculateRd, applyTaxOnInterest } from "@/engines/deposits";
-import { formatWithUnits, symbol, money as moneyFormat } from "@/lib/currency";
+import { formatWithUnits, symbol, money as moneyFormat, formatDecimal } from "@/lib/currency";
 import { fieldCopy } from "@/i18n/field-labels";
 import type { Locale } from "@/config/site";
 import { JaRdArticle } from "@/components/articles/ja/JaRdArticle";
@@ -42,7 +42,7 @@ export default createCalculatorPage((locale: Locale) => {
             }))
           : isEs
           ? [1_200, 2_400, 3_600, 6_000, 12_000].map((v) => ({
-              label: `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}K €`,
+              label: `${formatDecimal("es", v / 1000, v % 1000 === 0 ? 0 : 1)}K €`,
               value: v,
             }))
           : [5000, 10_000, 25_000, 50_000, 100_000].map((v) => ({

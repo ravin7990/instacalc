@@ -15,7 +15,7 @@ import {
 } from "chart.js";
 import type { Locale } from "@/config/site";
 import type { SipYearRow } from "@/engines/sip";
-import { formatCompact, formatWithUnits } from "@/lib/currency";
+import { useCurrency } from "@/app/CurrencyContext";
 
 // Register Chart.js modules once at module load
 ChartJS.register(
@@ -99,6 +99,9 @@ export function SipBreakdownChart({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<ChartJS | null>(null);
+  const { formatWithUnits: ctxFormatWithUnits, currency } = useCurrency();
+  const formatUnitsRef = useRef(ctxFormatWithUnits);
+  formatUnitsRef.current = ctxFormatWithUnits;
 
   const t = BREAKDOWN_LABELS[locale] ?? BREAKDOWN_LABELS.en;
   const total = invested + returns;
@@ -146,7 +149,7 @@ export function SipBreakdownChart({
             callbacks: {
               label: (context) => {
                 const val = Number(context.raw) || 0;
-                return ` ${context.label}: ${formatWithUnits(locale, val)}`;
+                return ` ${context.label}: ${formatUnitsRef.current(val)}`;
               },
             },
             backgroundColor: "#0f172a",
@@ -158,7 +161,7 @@ export function SipBreakdownChart({
         },
       },
     });
-  }, [invested, returns, locale, t.invested, t.returns]);
+  }, [invested, returns, locale, t.invested, t.returns, currency.code]);
 
   useEffect(() => {
     return () => {
@@ -284,6 +287,11 @@ export function SipGrowthChart({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<ChartJS | null>(null);
+  const { formatWithUnits: ctxFormatWithUnits, formatCompact: ctxFormatCompact, currency } = useCurrency();
+  const formatUnitsRef = useRef(ctxFormatWithUnits);
+  formatUnitsRef.current = ctxFormatWithUnits;
+  const formatCompactRef = useRef(ctxFormatCompact);
+  formatCompactRef.current = ctxFormatCompact;
 
   const t = GROWTH_LABELS[locale] ?? GROWTH_LABELS.en;
 
@@ -382,7 +390,7 @@ export function SipGrowthChart({
             callbacks: {
               label: (context) => {
                 const val = Number(context.parsed.y) || 0;
-                return ` ${context.dataset.label}: ${formatWithUnits(locale, val)}`;
+                return ` ${context.dataset.label}: ${formatUnitsRef.current(val)}`;
               },
             },
           },
@@ -407,7 +415,7 @@ export function SipGrowthChart({
             ticks: {
               color: "#64748b",
               font: { family: "Public Sans, sans-serif", size: 11 },
-              callback: (value) => formatCompact(locale, Number(value)),
+              callback: (value) => formatCompactRef.current(Number(value)),
             },
             afterFit: (axis) => {
               axis.width = Math.max(axis.width, 58);
@@ -416,7 +424,7 @@ export function SipGrowthChart({
         },
       },
     });
-  }, [rows, locale, t.corpus, t.invested, t.yearPrefix, t.yearSuffix]);
+  }, [rows, locale, t.corpus, t.invested, t.yearPrefix, t.yearSuffix, currency.code]);
 
   useEffect(() => {
     return () => {

@@ -8,6 +8,7 @@ import { Field, type FieldSpec } from "@/components/calculator/CalculatorField";
 import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { SeoHead, extractFaq } from "@/components/seo/SeoHead";
 import { convert } from "@/engines/units";
+import { getLocaleTag } from "@/lib/currency";
 import { volCopy } from "@/i18n/volume-labels";
 import { UsGallonArticle } from "@/components/articles/us/UsGallonArticle";
 import { JaGallonArticle } from "@/components/articles/ja/JaGallonArticle";
@@ -151,7 +152,7 @@ export default function GallonConverter({ seo }: { seo: SeoRecord }) {
               <ul className="kv-list">
                 <li className="kv-emphasis">
                   <span className="kv-key">
-                    {amount} {from} =
+                    {fmt(amount, seo.locale)} {from} =
                   </span>
                   <span className="kv-value">{result ? `${fmt(result.result, seo.locale)} ${to}` : "—"}</span>
                 </li>
@@ -177,7 +178,7 @@ export default function GallonConverter({ seo }: { seo: SeoRecord }) {
 }
 
 const fmt = (n: number, locale: Locale) =>
-  Number(n.toPrecision(8)).toLocaleString(locale === "es" ? "es-ES" : "en-US");
+  Number(n.toPrecision(8)).toLocaleString(getLocaleTag(locale));
 
 function toLitres(amount: number, from: string, locale: Locale) {
   return `${fmt(convert(amount, from, "l")?.result ?? 0, locale)} L`;
